@@ -112,6 +112,7 @@ aside button.on{background:#e8f1fa;color:#0d5591}
 .sw input:before{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .2s}.sw input:checked{background:#0d5591}.sw input:checked:before{left:25px}
 .gab{padding-top:12px}.rd{display:flex;gap:8px;align-items:center;min-height:40px;margin:0;font-size:14px;color:var(--t)}.rd input{width:18px;height:18px}
 .aksi{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}.aksi button{min-height:44px}
+fieldset{border:0;padding:12px 0 0}fieldset:disabled{opacity:.4}
 </style>
 </head>
 <body>
@@ -138,7 +139,7 @@ aside button.on{background:#e8f1fa;color:#0d5591}
 <script>
 // ===== KONFIGURASI: ubah IS_PREVIEW ke false saat live =====
 const IS_PREVIEW = true;
-const GAS_URL = "https://script.google.com/macros/s/AKfycbyd3z9PYgSAQh3Hb8rjSRaw8TGFTJybITIVnXamLzaL5eiudozFqzgxVTnKVLt0DxhyJg/exec";
+const GAS_URL = "https://script.google.com/macros/s/AKfycbyXobbgipaNhKyjl6kE_qna6XjKv6qumjeB3Xlka19hdRU1j90GH1aXIP0cocsV9VSqPg/exec";
 const GOOGLE_CLIENT_ID = "872142846577-5cm0icqus32tdbvl18lo2lbh0p1n5lmm.apps.googleusercontent.com";   // kosongkan jika belum memakai login Google
 </script>
 <script>
@@ -159,7 +160,7 @@ const GURU=[
 ['Finansial & Pajak'],['npwp','NPWP (16 digit)'],['bank','Nama Bank',['BRI','Mandiri','BNI','BTN','BCA','Bank Daerah']],['rekening','Nomor Rekening']];
 const F={
  users:GURU,
- sekolah:[['nama','Nama Sekolah','text',1],['alamat','Alamat'],['lat','Latitude','number',1],['lng','Longitude','number',1],['radius','Radius (meter)','number',1],['jam_masuk','Jam Masuk','time',1],['jam_pulang','Jam Pulang','time',1],['toleransi','Toleransi Terlambat (menit)','number'],['zona','Zona Waktu',['Asia/Jakarta','Asia/Makassar','Asia/Jayapura']],['metode','Metode Absen',[['keduanya','QR + Wajah (wajib keduanya)'],['pilih','QR atau Wajah (guru memilih)'],['qr','QR saja'],['wajah','Wajah saja']]],['status','Status',['Aktif','Suspend']]],
+ sekolah:[['nama','Nama Sekolah','text',1],['alamat','Alamat'],['lat','Latitude','number',1],['lng','Longitude','number',1],['radius_aktif','Batasi Radius',[['ya','Ya, sesuai radius'],['tidak','Tidak, jarak bebas']]],['radius','Radius (meter)','number',1],['jam_masuk','Jam Masuk','time',1],['jam_pulang','Jam Pulang','time',1],['toleransi','Toleransi Terlambat (menit)','number'],['zona','Zona Waktu',['Asia/Jakarta','Asia/Makassar','Asia/Jayapura']],['metode','Metode Absen',[['keduanya','QR + Wajah (wajib keduanya)'],['pilih','QR atau Wajah (guru memilih)'],['qr','QR saja'],['wajah','Wajah saja']]],['status','Status',['Aktif','Suspend']]],
  paket:[['nama','Nama Paket','text',1],['harga','Harga (Rp)','number',1],['durasi_hari','Durasi (hari)','number',1],['maks_guru','Maksimal Guru','number',1]],
  langganan:[['sekolah_id','ID Sekolah','text',1],['paket_id','ID Paket','text',1],['mulai','Mulai','date',1],['jatuh_tempo','Jatuh Tempo','date',1],['status_bayar','Status Bayar',['Belum Bayar','Lunas']],['catatan','Catatan']],
  izin:[['user_id','ID Guru'],['jenis','Jenis',['Izin','Sakit','Cuti','Dinas Luar']],['tgl_mulai','Mulai','date',1],['tgl_selesai','Selesai','date',1],['alasan','Alasan','text',1],['status','Status',['Menunggu','Disetujui','Ditolak']]],
@@ -224,6 +225,7 @@ function mock(a,d){
  if(a==='list')return DB[d.entity].filter(r=>mine(d.entity,r)).map(clean);
  const lock=()=>{if(!sup&&['suspend','kedaluwarsa'].includes(subState(me.sekolah_id).state))throw Error('Langganan tidak aktif. Hubungi penyedia aplikasi.')};
  if(a==='save'){lock();const e=d.entity,row={...d.row},old=DB[e].find(x=>x.id===row.id);
+  if(e==='sekolah'&&row.radius!==undefined&&!(+row.radius>=10&&+row.radius<=5000))throw Error('Radius harus 10 sampai 5000 meter');
   if(!sup){if(['paket','langganan'].includes(e)||(!adm&&e!=='izin'))throw Error('Akses ditolak');if(old&&!mine(e,old))throw Error('Akses ditolak');
    if(e==='sekolah'){if(!old)throw Error('Akses ditolak');delete row.status}else row.sekolah_id=me.sekolah_id;
    if(e==='users'){row.role=old?old.role:'guru'}
@@ -236,7 +238,7 @@ function mock(a,d){
  if(a==='checkQr')return{ticket:'preview'};
  if(a==='enrollFace'){lock();DB.wajah=DB.wajah.filter(w=>w.user_id!==d.userId);DB.wajah.push({user_id:d.userId,descriptor:d.descriptor});persist();return{}}
  if(a==='changePassword'){if(me.password!==d.old)throw Error('Password lama salah');me.password=d.password;persist();return{}}
- if(a==='absen'){lock();const s=DB.sekolah.find(x=>x.id===me.sekolah_id),m0=s.metode||'keduanya';if(!(m0==='pilih'?['qr','wajah']:[m0]).includes(d.cara))throw Error('Metode absen tidak diizinkan');const j=dist(d.lat,d.lng,s.lat,s.lng);if(j>s.radius)throw Error('Di luar radius ('+Math.round(j)+' m)');
+ if(a==='absen'){lock();const s=DB.sekolah.find(x=>x.id===me.sekolah_id),m0=s.metode||'keduanya';if(!(m0==='pilih'?['qr','wajah']:[m0]).includes(d.cara))throw Error('Metode absen tidak diizinkan');const j=dist(d.lat,d.lng,s.lat,s.lng);if(s.radius_aktif!=='tidak'&&!(j<=s.radius))throw Error('Di luar radius ('+Math.round(j)+' m)');
   const now=new Date().toTimeString().slice(0,5);let r=DB.absensi.find(x=>x.user_id===me.id&&x.tanggal===iso());
   if(!r){const[h,m]=s.jam_masuk.split(':'),batas=+h*60+ +m+ +s.toleransi,n=+now.slice(0,2)*60+ +now.slice(3);DB.absensi.push({id:'A'+Date.now(),sekolah_id:s.id,user_id:me.id,tanggal:iso(),jam_masuk:now,jam_pulang:'',status:n>batas?'Terlambat':'Hadir',metode:NAMA_CARA[d.cara]});persist();return{msg:'Absen masuk '+now}}
   if(r.jam_pulang)throw Error('Anda sudah absen pulang');if(now<s.jam_pulang)throw Error('Belum waktunya pulang ('+s.jam_pulang+')');r.jam_pulang=now;persist();return{msg:'Absen pulang '+now}}
@@ -338,7 +340,7 @@ async function home(){const{user,sekolah,sub}=S.me,role=user.role,sup=role==='su
   notes=due.map(x=>[(sek.find(y=>y.id===x.sekolah_id)||{}).nama,'Jatuh tempo '+x.jatuh_tempo])}
  else if(guru){const t=hari[0]||{};
   hero=['Status hari ini',t.jam_pulang?'Sudah pulang':t.jam_masuk?'Sudah masuk':'Belum absen','Jadwal '+sekolah.jam_masuk+' - '+sekolah.jam_pulang,'Absen','Absen sekarang','camera'];
-  promo=[sekolah.nama,'Radius '+sekolah.radius+' m','pin'];
+  promo=[sekolah.nama,sekolah.radius_aktif==='tidak'?'Jarak bebas':'Radius '+sekolah.radius+' m','pin'];
   big=[['clock','Jam masuk',t.jam_masuk||'-'],['out','Jam pulang',t.jam_pulang||'-'],['check','Hari tercatat',absen.length],['list','Terlambat',absen.filter(x=>x.status==='Terlambat').length]];
   notes=izin.map(x=>[x.jenis+' - '+x.status,x.tgl_mulai+' s/d '+x.tgl_selesai])}
  else{const g=users.filter(u=>u.role==='guru'&&u.status==='Aktif'),tunggu=izin.filter(x=>x.status==='Menunggu');
@@ -375,9 +377,13 @@ const PAGES={
   await crud('izin',{cols:g?['jenis','tgl_mulai','tgl_selesai','alasan','status']:['_nama','jenis','tgl_mulai','tgl_selesai','alasan','status'],defaults:{tgl_mulai:iso(),tgl_selesai:iso()}})},
  Riwayat:()=>crud('absensi',{add:false,edit:false,del:false,cols:['tanggal','jam_masuk','jam_pulang','status','metode']}),
  async 'Lokasi & Jam'(){const s=S.me.sekolah,f=F.sekolah.filter(x=>x[0]!=='status');
-  $('#view').innerHTML='<div class="card"><p>Titik: <b>'+esc(s.lat)+', '+esc(s.lng)+'</b> | radius '+esc(s.radius)+' m | '+esc(s.jam_masuk)+' - '+esc(s.jam_pulang)+'</p><p><a target="_blank" rel="noopener" href="https://maps.google.com/?q='+encodeURIComponent(s.lat+','+s.lng)+'">Lihat di peta</a></p><br><button id="ed">Ubah pengaturan</button> <button class="g" id="here">Gunakan lokasi saya sekarang</button></div>';
+  $('#view').innerHTML='<div class="card"><p>Titik: <b>'+esc(s.lat)+', '+esc(s.lng)+'</b> | '+(s.radius_aktif==='tidak'?'jarak bebas':'radius '+esc(s.radius)+' m')+' | '+esc(s.jam_masuk)+' - '+esc(s.jam_pulang)+'</p><p><a target="_blank" rel="noopener" href="https://maps.google.com/?q='+encodeURIComponent(s.lat+','+s.lng)+'">Lihat di peta</a></p><br><button id="ed">Ubah pengaturan</button> <button class="g" id="here">Gunakan lokasi saya sekarang</button></div>'
+   +'<form class="card sempit" id="fRad"><h3>Radius absensi</h3><label class="sw"><span><b>Batasi jarak absen</b><small>'+(s.radius_aktif==='tidak'?'Nonaktif: guru bisa absen dari jarak berapa pun':'Aktif: guru harus berada dalam radius sekolah')+'</small></span><input type="checkbox" role="switch" id="radOn"'+(s.radius_aktif==='tidak'?'':' checked')+'></label><fieldset'+(s.radius_aktif==='tidak'?' disabled':'')+'><label for="rad">Radius (meter), 10 sampai 5000</label><input id="rad" type="number" inputmode="numeric" min="10" max="5000" step="1" required value="'+esc(s.radius)+'"><div class="aksi">'+[25,50,100,200,500].map(n=>'<button type="button" class="g" data-r="'+n+'">'+n+' m</button>').join('')+'</div><div class="aksi"><button>Simpan radius</button></div></fieldset></form>';
   const save=async v=>{await api('save',{entity:'sekolah',row:{...v,id:s.id}});toast('Tersimpan');go(page)};
   $('#ed').onclick=()=>modal('Lokasi & Jam',f,s,save);
+  $('#fRad').onclick=e=>{const r=e.target.dataset.r;if(r)$('#rad').value=r};
+  $('#radOn').onchange=run(async e=>{try{await save({radius_aktif:e.target.checked?'ya':'tidak'})}catch(x){go(page);throw x}});
+  $('#fRad').onsubmit=run(async e=>{e.preventDefault();await save({radius:$('#rad').value})});
   $('#here').onclick=run(async()=>{const p=await locate();modal('Simpan lokasi ini',f,{...s,lat:p.lat,lng:p.lng},save)})},
  async 'QR Absensi'(){$('#view').innerHTML='<div class="card" style="text-align:center"><p>Tampilkan di layar sekolah. Kode berganti otomatis.</p><div id="qrbox"></div></div>';
   const draw=run(async()=>{const{code}=await api('qr'),b=$('#qrbox');if(!b)return;await lib('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');b.innerHTML='';new QRCode(b,{text:code,width:280,height:280})});
@@ -388,7 +394,7 @@ const PAGES={
  async 'Metode Absen'(){const s=S.me.sekolah,m=s.metode||'keduanya';
   const sw=(id,judul,ket,on)=>'<label class="sw"><span><b>'+judul+'</b><small>'+ket+'</small></span><input type="checkbox" role="switch" id="'+id+'"'+(on?' checked':'')+'></label>';
   const rd=(v,t)=>'<label class="rd"><input type="radio" name="gab" value="'+v+'"'+(m===v?' checked':'')+'> '+t+'</label>';
-  $('#view').innerHTML='<div class="card sempit"><h3>Metode absen guru</h3><p>Perubahan langsung tersimpan. Lokasi (GPS) tetap diperiksa pada semua metode.</p>'
+  $('#view').innerHTML='<div class="card sempit"><h3>Metode absen guru</h3><p>Perubahan langsung tersimpan. Batas jarak diatur di menu Lokasi & Jam.</p>'
    +sw('mQr','Scan QR','Guru memindai QR di layar sekolah',m!=='wajah')+sw('mWajah','Verifikasi wajah','Kamera depan dan kedipan mata',m!=='qr')
    +(m==='keduanya'||m==='pilih'?'<div class="gab">'+rd('keduanya','Wajib keduanya (lebih aman)')+rd('pilih','Cukup salah satu, guru memilih')+'</div>':'')+'</div>';
   $('#view .card').onchange=run(async e=>{const q=$('#mQr').checked,w=$('#mWajah').checked;
@@ -396,8 +402,8 @@ const PAGES={
    const metode=e.target.name==='gab'?e.target.value:q&&w?'keduanya':q?'qr':'wajah';
    try{await api('save',{entity:'sekolah',row:{id:s.id,metode}});toast('Metode absen disimpan')}finally{go(page)}})},
  async Absen(){const s=S.me.sekolah,m=s.metode||'keduanya',list=m==='pilih'?['qr','wajah']:[m];
-  const langkah={qr:'lokasi lalu scan QR sekolah',wajah:'lokasi lalu verifikasi wajah (kedipkan mata)',keduanya:'lokasi, scan QR, lalu verifikasi wajah (kedipkan mata)',pilih:'pilih QR atau wajah. Lokasi tetap diperiksa'};
-  $('#view').innerHTML='<div class="card" style="text-align:center"><p id="st">Langkah: '+langkah[m]+'.</p><video id="v" autoplay muted playsinline></video><div class="aksi">'
+  const langkah={qr:'scan QR sekolah',wajah:'verifikasi wajah (kedipkan mata)',keduanya:'scan QR, lalu verifikasi wajah (kedipkan mata)',pilih:'pilih QR atau wajah'};
+  $('#view').innerHTML='<div class="card" style="text-align:center"><p id="st">Langkah: '+langkah[m]+'.</p><p>'+(s.radius_aktif==='tidak'?'Jarak bebas, lokasi hanya dicatat.':'Anda harus berada dalam '+esc(s.radius)+' m dari sekolah.')+'</p><video id="v" autoplay muted playsinline></video><div class="aksi">'
    +list.map(c=>'<button data-cara="'+c+'">Absen via '+NAMA_CARA[c]+'</button>').join('')+'</div>'
    +(IS_PREVIEW?'<div class="aksi">'+list.map(c=>'<button class="g" data-sim="'+c+'">Simulasi '+NAMA_CARA[c]+'</button>').join('')+'</div>':'')
    +(m!=='qr'&&!S.me.wajah&&!IS_PREVIEW?'<p>Wajah Anda belum didaftarkan. Hubungi admin.</p>':'')+'</div>';
@@ -406,7 +412,7 @@ const PAGES={
    if(sim)return kirim({cara:sim,lat:s.lat,lng:s.lng});
    if(!cara)return;const tombol=[...document.querySelectorAll('[data-cara]')];tombol.forEach(b=>b.disabled=true);
    try{const st=$('#st'),v=$('#v'),data={cara};
-    st.textContent='Mengambil lokasi...';const p=await locate();Object.assign(data,{lat:p.lat,lng:p.lng,acc:p.acc});
+    st.textContent='Mengambil lokasi...';const p=await (s.radius_aktif==='tidak'?locate().catch(()=>({})):locate());Object.assign(data,{lat:p.lat,lng:p.lng,acc:p.acc});
     if(cara!=='wajah'){st.textContent='Arahkan kamera ke QR sekolah';const qr=await scan(v);stopCam();data.ticket=(await api('checkQr',{qr})).ticket}
     if(cara!=='qr'){st.textContent='Lihat kamera lalu kedipkan mata';data.descriptor=await face(v,st)}
     await kirim(data)}finally{stopCam();tombol.forEach(b=>b.disabled=false)}})},
