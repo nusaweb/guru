@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>HadirGuru - Absensi Guru</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--p:#0f766e;--p2:#14b8a6;--bg:#f1f5f9;--c:#fff;--t:#0f172a;--m:#64748b;--l:#e2e8f0;--d:#dc2626;--w:#d97706}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--t)}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--l);border-radius:10px;font:inherit;background:#fff}
+label{display:block;font-size:12px;color:var(--m);margin:0 0 4px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--p);color:#fff;cursor:pointer;font-weight:600}
+button.g{background:#e2e8f0;color:var(--t)}button.r{background:var(--d)}button.s{padding:5px 10px;font-size:12px}
+.hide{display:none!important}
+#login{min-height:100vh;display:grid;place-items:center;padding:16px;background:linear-gradient(135deg,#0f766e,#0e7490 60%,#1e3a8a)}
+.box{background:#fff;border-radius:20px;padding:28px;width:100%;max-width:380px;box-shadow:0 20px 60px #0004;display:grid;gap:12px}
+.box h1{text-align:center;color:var(--p)}
+.pw{display:flex;gap:6px}a{color:var(--p);cursor:pointer}
+#app{display:flex;min-height:100vh}
+aside{width:230px;background:#0b3b39;color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto;flex:none}
+aside b{display:block;font-size:19px;margin:0 8px 16px}
+aside button{display:block;width:100%;text-align:left;background:none;margin-bottom:2px;font-weight:500}
+aside button.on{background:var(--p)}
+main{flex:1;padding:20px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.card{background:var(--c);border-radius:16px;padding:18px;box-shadow:0 1px 3px #0001;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.stats .card{margin:0}.stats strong{font-size:26px;display:block;color:var(--p)}
+.tw{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{padding:9px 10px;border-bottom:1px solid var(--l);text-align:left}th{font-size:12px;color:var(--m)}
+.bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.bar input{max-width:260px}
+.al{padding:12px 14px;border-radius:12px;margin-bottom:14px;background:#fef3c7;color:#92400e}.al.r{background:#fee2e2;color:#991b1b}
+#modal{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:12px;z-index:9}
+#modal>form{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:720px;max-height:92vh;overflow:auto}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+h3{margin:8px 0;color:var(--p)}
+video{width:100%;max-width:360px;border-radius:14px;background:#000;display:block;margin:10px auto}
+#qrbox{display:flex;justify-content:center;padding:16px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:10px;z-index:20;max-width:90vw}
+@media(max-width:760px){#app{display:block}aside{position:fixed;bottom:0;top:auto;height:auto;width:100%;display:flex;overflow-x:auto;padding:6px;z-index:5}aside b{display:none}aside button{white-space:nowrap;width:auto;text-align:center;font-size:12px;padding:8px 10px}main{padding:14px 14px 80px}}
+</style>
+</head>
+<body>
+<div id="login">
+ <form class="box" id="fLogin">
+  <h1>HadirGuru</h1>
+  <div><label>Username atau email</label><input id="u" required autocomplete="username"></div>
+  <div><label>Password</label><div class="pw"><input id="pw" type="password" required autocomplete="current-password"><button type="button" class="g" id="eye">Tampilkan</button></div></div>
+  <button>Masuk</button>
+  <a id="forgot">Lupa password?</a>
+  <div id="gbtn"></div>
+  <small id="demo" class="hide">Mode preview: admin/admin123 (Super Admin), sekolah/sekolah123, guru/guru123</small>
+ </form>
+</div>
+<div id="app" class="hide"><aside id="nav"></aside><main><header><h2 id="title"></h2><div><span id="who"></span> <button class="g s" id="bPw">Ganti password</button> <button class="g s" id="bOut">Keluar</button></div></header><div id="alert"></div><div id="view"></div></main></div>
+<div id="modal" class="hide"></div>
+<div id="toast" class="hide"></div>
+
+<script>
+// ===== KONFIGURASI: ubah IS_PREVIEW ke false saat live =====
+const IS_PREVIEW = true;
+const GAS_URL = "URL_DEPLOY_GAS_ANDA_DISINI";
+const GOOGLE_CLIENT_ID = "";   // kosongkan jika belum memakai login Google
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=(d=new Date())=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const addDays=n=>iso(new Date(Date.now()+n*864e5));
+let S={token:'',me:null};
+
+/* ---------- definisi field: [kunci,label,tipe|opsi,wajib] ---------- */
+const GURU=[
+['Akun'],['username','Username','text',1],['password','Password (kosong = tidak diubah)','password'],['role','Peran',['guru','admin','super']],['sekolah_id','ID Sekolah'],['status','Status Akun',['Aktif','Nonaktif']],
+['Identitas Pribadi'],['nama','Nama Lengkap (tanpa gelar)','text',1],['gelar_depan','Gelar Depan'],['gelar_belakang','Gelar Belakang'],['nik','NIK (16 digit)'],['jk','Jenis Kelamin',['L','P']],['tempat_lahir','Tempat Lahir'],['tgl_lahir','Tanggal Lahir','date'],['ibu','Nama Ibu Kandung'],['agama','Agama',['Islam','Kristen','Katolik','Hindu','Buddha','Konghucu']],['kawin','Status Perkawinan',['Belum Kawin','Kawin','Cerai Hidup','Cerai Mati']],['wn','Kewarganegaraan',['WNI','WNA']],
+['Alamat & Kontak'],['alamat','Alamat (Jalan)'],['rtrw','RT/RW'],['kelurahan','Kelurahan/Desa'],['kecamatan','Kecamatan'],['kota','Kabupaten/Kota'],['provinsi','Provinsi'],['kodepos','Kode Pos'],['hp','No. HP/WhatsApp (+628...)'],['email','Email','email'],
+['Kepegawaian'],['nip','NIP (18 digit, "-" jika non-ASN)'],['nuptk','NUPTK (16 digit)'],['kepegawaian','Status Kepegawaian',['PNS','PPPK','GTY','GTT','Honorer Sekolah']],['jenis_ptk','Jenis PTK',['Guru Kelas','Guru Mapel','Guru BK','Kepala Sekolah']],['golongan','Pangkat/Golongan'],['tmt','TMT Pengangkatan','date'],['sk_no','Nomor SK'],['sk_tgl','Tanggal SK','date'],['lembaga','Lembaga Pengangkat',['Pemerintah Pusat','Pemda','Yayasan','Sekolah']],
+['Tugas & Sertifikasi'],['mapel','Mata Pelajaran'],['jenjang','Jenjang',['SD','SMP','SMA','SMK']],['jtm','JTM per Minggu','number'],['sertifikasi','Sertifikasi',['Belum','Sudah']],['nrg','NRG'],['tugas','Tugas Tambahan'],
+['Pendidikan'],['pendidikan','Jenjang',['D4','S1','S2']],['prodi','Program Studi'],['kampus','Perguruan Tinggi'],['lulus','Tahun Lulus','number'],
+['Finansial & Pajak'],['npwp','NPWP (16 digit)'],['bank','Nama Bank',['BRI','Mandiri','BNI','BTN','BCA','Bank Daerah']],['rekening','Nomor Rekening']];
+const F={
+ users:GURU,
+ sekolah:[['nama','Nama Sekolah','text',1],['alamat','Alamat'],['lat','Latitude','number',1],['lng','Longitude','number',1],['radius','Radius (meter)','number',1],['jam_masuk','Jam Masuk','time',1],['jam_pulang','Jam Pulang','time',1],['toleransi','Toleransi Terlambat (menit)','number'],['zona','Zona Waktu',['Asia/Jakarta','Asia/Makassar','Asia/Jayapura']],['status','Status',['Aktif','Suspend']]],
+ paket:[['nama','Nama Paket','text',1],['harga','Harga (Rp)','number',1],['durasi_hari','Durasi (hari)','number',1],['maks_guru','Maksimal Guru','number',1]],
+ langganan:[['sekolah_id','ID Sekolah','text',1],['paket_id','ID Paket','text',1],['mulai','Mulai','date',1],['jatuh_tempo','Jatuh Tempo','date',1],['status_bayar','Status Bayar',['Belum Bayar','Lunas']],['catatan','Catatan']],
+ izin:[['user_id','ID Guru'],['jenis','Jenis',['Izin','Sakit','Cuti','Dinas Luar']],['tgl_mulai','Mulai','date',1],['tgl_selesai','Selesai','date',1],['alasan','Alasan','text',1],['status','Status',['Menunggu','Disetujui','Ditolak']]],
+ absensi:[['user_id','ID Guru','text',1],['tanggal','Tanggal','date',1],['jam_masuk','Jam Masuk','time'],['jam_pulang','Jam Pulang','time'],['status','Status',['Hadir','Terlambat','Alpa']]]};
+
+/* ---------- data dummy (fiktif: kode wilayah 99, HP 0800, email example.com) ---------- */
+function guru(i,o){return Object.assign({id:'U'+i,sekolah_id:'S1',role:'guru',status:'Aktif',wn:'WNI',provinsi:'Provinsi Contoh',kota:'Kota Contoh',kecamatan:'Kecamatan Contoh',kelurahan:'Kelurahan Contoh',kodepos:'99111',jenjang:'SMP',hp:'+62800000000'+String(i).padStart(2,'0'),email:'guru'+i+'@example.com',npwp:'990000000000000'+i,rekening:'99000000000'+i},o)}
+function seed(){return{
+ sekolah:[{id:'S1',nama:'SMP Nusantara Contoh',alamat:'Jl. Pendidikan No. 1',lat:-6.175392,lng:106.827153,radius:100,jam_masuk:'07:00',jam_pulang:'14:00',toleransi:10,zona:'Asia/Jakarta',status:'Aktif'},{id:'S2',nama:'SD Harapan Contoh',alamat:'Jl. Melati No. 2',lat:-6.2,lng:106.8,radius:80,jam_masuk:'07:00',jam_pulang:'13:00',toleransi:5,zona:'Asia/Jakarta',status:'Aktif'}],
+ users:[
+ {id:'U0',username:'admin',password:'admin123',role:'super',nama:'Super Admin',status:'Aktif',sekolah_id:''},
+ {id:'UA',username:'sekolah',password:'sekolah123',role:'admin',nama:'Operator Sekolah',status:'Aktif',sekolah_id:'S1'},
+ guru(1,{username:'guru',password:'guru123',nama:'Siti Rahmawati',gelar_belakang:'S.Pd., Gr.',nik:'9901015203900001',jk:'P',tempat_lahir:'Kota Contoh',tgl_lahir:'1990-03-12',ibu:'Aminah',agama:'Islam',kawin:'Kawin',alamat:'Jl. Kenanga No. 5',rtrw:'002/004',nip:'199003122023212001',nuptk:'9900000000000001',kepegawaian:'PPPK',jenis_ptk:'Guru Mapel',golongan:'Ahli Pertama / IX',tmt:'2023-03-01',sk_no:'CONTOH/813/001/2023',sk_tgl:'2023-02-20',lembaga:'Pemda',mapel:'Matematika',jtm:24,sertifikasi:'Sudah',nrg:'990000000001',tugas:'Wali Kelas 7A',pendidikan:'S1',prodi:'Pendidikan Matematika',kampus:'Universitas Contoh Nusantara',lulus:2013,bank:'BRI'}),
+ guru(2,{username:'budi',password:'guru123',nama:'Budi Santoso',gelar_depan:'Drs.',gelar_belakang:'M.Pd.',nik:'9901011508700002',jk:'L',tempat_lahir:'Kota Contoh',tgl_lahir:'1970-08-15',ibu:'Sumarni',agama:'Islam',kawin:'Kawin',alamat:'Jl. Anggrek No. 12',rtrw:'001/003',nip:'197008151996031002',nuptk:'9900000000000002',kepegawaian:'PNS',jenis_ptk:'Kepala Sekolah',golongan:'Pembina / IV-a',tmt:'1996-03-01',sk_no:'CONTOH/821/014/1996',sk_tgl:'1996-02-12',lembaga:'Pemerintah Pusat',mapel:'Bahasa Indonesia',jtm:6,sertifikasi:'Sudah',nrg:'990000000002',tugas:'-',pendidikan:'S2',prodi:'Manajemen Pendidikan',kampus:'Universitas Contoh Nusantara',lulus:2008,bank:'BNI'}),
+ guru(3,{username:'maria',password:'guru123',nama:'Maria Natalia',gelar_belakang:'S.Pd.',nik:'9901016512940003',jk:'P',tempat_lahir:'Kota Contoh',tgl_lahir:'1994-12-25',ibu:'Theresia',agama:'Katolik',kawin:'Belum Kawin',alamat:'Jl. Cempaka No. 8',rtrw:'005/002',nip:'-',nuptk:'9900000000000003',kepegawaian:'GTY',jenis_ptk:'Guru Mapel',golongan:'',tmt:'2018-07-16',sk_no:'CONTOH/YYS/007/2018',sk_tgl:'2018-07-02',lembaga:'Yayasan',mapel:'Bahasa Inggris',jtm:24,sertifikasi:'Belum',nrg:'',tugas:'Pembina OSIS',pendidikan:'S1',prodi:'Pendidikan Bahasa Inggris',kampus:'Universitas Contoh Mandiri',lulus:2017,bank:'Mandiri'}),
+ guru(4,{username:'wayan',password:'guru123',nama:'I Wayan Adi Pratama',gelar_belakang:'S.Kom.',nik:'9901010206970004',jk:'L',tempat_lahir:'Kota Contoh',tgl_lahir:'1997-06-02',ibu:'Ni Made Sari',agama:'Hindu',kawin:'Belum Kawin',alamat:'Jl. Kamboja No. 3',rtrw:'003/001',nip:'-',nuptk:'9900000000000004',kepegawaian:'GTT',jenis_ptk:'Guru Mapel',golongan:'',tmt:'2021-01-04',sk_no:'CONTOH/SK/002/2021',sk_tgl:'2020-12-28',lembaga:'Sekolah',mapel:'Informatika',jtm:18,sertifikasi:'Belum',nrg:'',tugas:'Kepala Lab Komputer',pendidikan:'S1',prodi:'Teknik Informatika',kampus:'Institut Teknologi Contoh',lulus:2020,bank:'BNI'}),
+ guru(5,{username:'dewi',password:'guru123',nama:'Dewi Lestari',gelar_belakang:'S.Psi.',nik:'9901014909990005',jk:'P',tempat_lahir:'Kota Contoh',tgl_lahir:'1999-09-09',ibu:'Sri Wahyuni',agama:'Islam',kawin:'Belum Kawin',alamat:'Jl. Flamboyan No. 21',rtrw:'004/006',nip:'-',nuptk:'9900000000000005',kepegawaian:'Honorer Sekolah',jenis_ptk:'Guru BK',golongan:'',tmt:'2022-07-11',sk_no:'CONTOH/SK/011/2022',sk_tgl:'2022-07-01',lembaga:'Sekolah',mapel:'Bimbingan Konseling',jtm:24,sertifikasi:'Belum',nrg:'',tugas:'-',pendidikan:'S1',prodi:'Psikologi',kampus:'Universitas Contoh Mandiri',lulus:2021,bank:'BRI'})],
+ paket:[{id:'P1',nama:'Basic Bulanan',harga:150000,durasi_hari:30,maks_guru:30},{id:'P2',nama:'Pro Tahunan',harga:1500000,durasi_hari:365,maks_guru:150}],
+ langganan:[{id:'L1',sekolah_id:'S1',paket_id:'P1',mulai:addDays(-25),jatuh_tempo:addDays(5),status_bayar:'Lunas',catatan:'Transfer'},{id:'L2',sekolah_id:'S2',paket_id:'P1',mulai:addDays(-50),jatuh_tempo:addDays(-20),status_bayar:'Lunas',catatan:''}],
+ izin:[{id:'I1',sekolah_id:'S1',user_id:'U5',jenis:'Sakit',tgl_mulai:iso(),tgl_selesai:iso(),alasan:'Demam',status:'Menunggu'}],
+ absensi:[{id:'A1',sekolah_id:'S1',user_id:'U2',tanggal:iso(),jam_masuk:'06:48',jam_pulang:'',status:'Hadir'},{id:'A2',sekolah_id:'S1',user_id:'U3',tanggal:iso(),jam_masuk:'07:22',jam_pulang:'',status:'Terlambat'}],
+ wajah:[]}}
+
+/* ---------- backend tiruan untuk preview ---------- */
+let DB;try{DB=JSON.parse(localStorage.getItem('hg_demo'))}catch(e){}
+DB=DB||seed();
+const persist=()=>{try{localStorage.setItem('hg_demo',JSON.stringify(DB))}catch(e){}};
+function subState(sid){const s=DB.sekolah.find(x=>x.id===sid);if(!s)return null;
+ const l=DB.langganan.filter(x=>x.sekolah_id===sid&&x.status_bayar==='Lunas').sort((a,b)=>b.jatuh_tempo.localeCompare(a.jatuh_tempo))[0];
+ const sisa=l?Math.round((new Date(l.jatuh_tempo)-new Date(iso()))/864e5):-999;
+ return{jatuh_tempo:l?l.jatuh_tempo:'-',sisa,state:s.status==='Suspend'?'suspend':sisa<-3?'kedaluwarsa':sisa<0?'tenggang':sisa<=7?'segera':'aktif'}}
+function mock(a,d){
+ const clean=u=>{const{password,...r}=u;return r};
+ if(a==='login'||a==='googleLogin'){const u=a==='googleLogin'?DB.users.find(x=>x.username==='guru'):DB.users.find(x=>(x.username===d.username||x.email===d.username)&&x.password===d.password&&x.status==='Aktif');if(!u)throw Error('Username atau password salah');S.uid=u.id;return{token:'preview'}}
+ if(a==='forgot')return{msg:'Mode preview: gunakan OTP 123456'};
+ if(a==='reset'){const u=DB.users.find(x=>x.username===d.username||x.email===d.username);if(!u||d.otp!=='123456')throw Error('OTP salah');u.password=d.password;persist();return{}}
+ const me=DB.users.find(x=>x.id===S.uid);if(!me)throw Error('Sesi berakhir');
+ const sup=me.role==='super',adm=me.role==='admin';
+ if(a==='me')return{user:clean(me),sekolah:DB.sekolah.find(x=>x.id===me.sekolah_id)||null,sub:subState(me.sekolah_id),wajah:DB.wajah.some(w=>w.user_id===me.id)};
+ const mine=(e,r)=>sup||(e==='sekolah'?r.id===me.sekolah_id:e==='paket'?true:e==='langganan'?adm&&r.sekolah_id===me.sekolah_id:e==='users'?(adm?r.sekolah_id===me.sekolah_id:r.id===me.id):adm?r.sekolah_id===me.sekolah_id:r.user_id===me.id);
+ if(a==='list')return DB[d.entity].filter(r=>mine(d.entity,r)).map(clean);
+ const lock=()=>{if(!sup&&['suspend','kedaluwarsa'].includes(subState(me.sekolah_id).state))throw Error('Langganan tidak aktif. Hubungi penyedia aplikasi.')};
+ if(a==='save'){lock();const e=d.entity,row={...d.row},old=DB[e].find(x=>x.id===row.id);
+  if(!sup){if(['paket','langganan'].includes(e)||(!adm&&e!=='izin'))throw Error('Akses ditolak');if(old&&!mine(e,old))throw Error('Akses ditolak');
+   if(e==='sekolah'){if(!old)throw Error('Akses ditolak');delete row.status}else row.sekolah_id=me.sekolah_id;
+   if(e==='users'){row.role=old?old.role:'guru'}
+   if(!adm){if(old&&old.status!=='Menunggu')throw Error('Izin sudah diproses');row.user_id=me.id;row.status='Menunggu'}}
+  if(['izin','absensi'].includes(e)){const u=DB.users.find(x=>x.id===row.user_id);if(!u||(!sup&&u.sekolah_id!==me.sekolah_id))throw Error('ID guru tidak ditemukan');row.sekolah_id=u.sekolah_id}
+  if(e==='users'){if(DB.users.some(x=>x.username===row.username&&x.id!==row.id))throw Error('Username sudah dipakai');if(!row.password)delete row.password;if(!old&&!row.password)throw Error('Password wajib untuk akun baru')}
+  if(old)Object.assign(old,row);else DB[e].push({...row,id:e[0].toUpperCase()+Date.now()});persist();return{}}
+ if(a==='remove'){lock();const r=DB[d.entity].find(x=>x.id===d.id);if(!r||!mine(d.entity,r)||(!sup&&['sekolah','paket','langganan'].includes(d.entity))||(!sup&&!adm&&(d.entity!=='izin'||r.status!=='Menunggu'))||d.id===me.id)throw Error('Akses ditolak');DB[d.entity]=DB[d.entity].filter(x=>x!==r);persist();return{}}
+ if(a==='qr')return{code:'PREVIEW-'+me.sekolah_id+'-'+Math.floor(Date.now()/3e4)};
+ if(a==='checkQr')return{ticket:'preview'};
+ if(a==='enrollFace'){lock();DB.wajah=DB.wajah.filter(w=>w.user_id!==d.userId);DB.wajah.push({user_id:d.userId,descriptor:d.descriptor});persist();return{}}
+ if(a==='changePassword'){if(me.password!==d.old)throw Error('Password lama salah');me.password=d.password;persist();return{}}
+ if(a==='absen'){lock();const s=DB.sekolah.find(x=>x.id===me.sekolah_id),j=dist(d.lat,d.lng,s.lat,s.lng);if(j>s.radius)throw Error('Di luar radius ('+Math.round(j)+' m)');
+  const now=new Date().toTimeString().slice(0,5);let r=DB.absensi.find(x=>x.user_id===me.id&&x.tanggal===iso());
+  if(!r){const[h,m]=s.jam_masuk.split(':'),batas=+h*60+ +m+ +s.toleransi,n=+now.slice(0,2)*60+ +now.slice(3);DB.absensi.push({id:'A'+Date.now(),sekolah_id:s.id,user_id:me.id,tanggal:iso(),jam_masuk:now,jam_pulang:'',status:n>batas?'Terlambat':'Hadir'});persist();return{msg:'Absen masuk '+now}}
+  if(r.jam_pulang)throw Error('Anda sudah absen pulang');if(now<s.jam_pulang)throw Error('Belum waktunya pulang ('+s.jam_pulang+')');r.jam_pulang=now;persist();return{msg:'Absen pulang '+now}}
+ throw Error('Aksi tidak dikenal')}
+
+async function api(action,data={}){
+ if(IS_PREVIEW)return mock(action,data);
+ const r=await(await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action,token:S.token,data})})).json();
+ if(!r.ok){if(r.error==='Sesi berakhir')logout();throw Error(r.error)}return r.data}
+
+/* ---------- UI ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),3500)}
+const run=fn=>async(...a)=>{try{await fn(...a)}catch(e){toast(e.message)}};
+function modal(title,fields,val,onSave,onChange){
+ const m=$('#modal');let h='<form><h3>'+esc(title)+'</h3><div class="fg">';
+ for(const[k,l,t='text',req]of fields){
+  if(!l){h+='</div><h3>'+k+'</h3><div class="fg">';continue}
+  const v=val[k]??'';h+='<div><label>'+l+'</label>';
+  h+=Array.isArray(t)?'<select name="'+k+'">'+t.map(o=>{const[id,nm]=Array.isArray(o)?o:[o,o];return'<option value="'+esc(id)+'"'+(id===v?' selected':'')+'>'+esc(nm)+'</option>'}).join('')+'</select>'
+   :'<input name="'+k+'" type="'+t+'"'+(t==='number'?' step="any"':'')+' value="'+esc(v)+'"'+(req?' required':'')+'>';
+  h+='</div>'}
+ m.innerHTML=h+'</div><button>Simpan</button> <button type="button" class="g" id="x">Batal</button></form>';m.classList.remove('hide');
+ $('#x').onclick=()=>m.classList.add('hide');
+ m.firstChild.onchange=e=>onChange&&onChange(e.target,e.currentTarget.elements);
+ m.firstChild.onsubmit=run(async e=>{e.preventDefault();await onSave(Object.fromEntries(new FormData(e.target)));m.classList.add('hide')})}
+
+const MENU={super:['Dashboard','Sekolah','Paket','Langganan','Pengguna'],admin:['Dashboard','Data Guru','Daftar Wajah','QR Absensi','Lokasi & Jam','Rekap','Izin','Langganan'],guru:['Beranda','Absen','Riwayat','Izin','Profil']};
+let page,timer,stream;
+function stopCam(){clearInterval(timer);timer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+const go=run(async p=>{stopCam();page=p;S.me=await api('me');const{user,sub}=S.me;
+ $('#title').textContent=p;$('#who').textContent=user.nama;
+ $('#nav').innerHTML='<b>HadirGuru</b>'+MENU[user.role].map(x=>'<button class="'+(x===p?'on':'')+'" data-p="'+x+'">'+x+'</button>').join('');
+ $('#alert').innerHTML=sub&&sub.state!=='aktif'?'<div class="al '+(sub.state==='segera'?'':'r')+'">'+({segera:'Langganan jatuh tempo '+sub.sisa+' hari lagi',tenggang:'Masa tenggang. Segera perpanjang',kedaluwarsa:'Langganan kedaluwarsa. Absensi dikunci',suspend:'Akun sekolah disuspend'}[sub.state])+' ('+sub.jatuh_tempo+')</div>':'';
+ $('#view').innerHTML='';await PAGES[p]()});
+
+async function crud(entity,{add=true,edit=true,del=true,cols,filter,defaults={},extra=''}={}){
+ let rows=await api('list',{entity});if(filter)rows=rows.filter(filter);
+ let names={};if(['absensi','izin'].includes(entity))(await api('list',{entity:'users'})).forEach(u=>names[u.id]=u.nama);
+ const label=k=>k==='id'?'ID':k==='_nama'?'Nama':(F[entity].find(f=>f[0]===k)||[k,k])[1];
+ rows.forEach(r=>r._nama=names[r.user_id]);
+ $('#view').innerHTML='<div class="card"><div class="bar"><input id="q" placeholder="Cari...">'+(add?'<button id="add">+ Tambah</button>':'')+'<button class="g" id="csv">Unduh CSV</button>'+extra+'</div><div class="tw" id="tb"></div></div>';
+ const draw=()=>{const q=$('#q').value.toLowerCase(),list=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q));
+  $('#tb').innerHTML='<table><tr>'+cols.map(c=>'<th>'+label(c)+'</th>').join('')+'<th>Aksi</th></tr>'+list.map(r=>'<tr>'+cols.map(c=>'<td>'+esc(r[c])+'</td>').join('')+'<td>'+(edit?'<button class="s g" data-e="'+esc(r.id)+'">Ubah</button> ':'')+(del?'<button class="s r" data-d="'+esc(r.id)+'">Hapus</button>':'')+'</td></tr>').join('')+'</table>'+(list.length?'':'<p>Belum ada data.</p>')};
+ draw();$('#q').oninput=draw;
+ let fields=F[entity];if(entity==='users'&&S.me.user.role!=='super')fields=fields.filter(f=>!['role','sekolah_id'].includes(f[0]));
+ const me=S.me.user,pick={};
+ const opsi=async e=>(await api('list',{entity:e})).map(x=>[x.id,x.nama]);
+ if(me.role==='super'&&['users','langganan'].includes(entity))pick.sekolah_id=[...(entity==='users'?[['','-']]:[]),...await opsi('sekolah')];
+ let paket=[];if(entity==='langganan'&&me.role==='super'){paket=await api('list',{entity:'paket'});pick.paket_id=paket.map(x=>[x.id,x.nama])}
+ if(me.role!=='guru'&&['izin','absensi'].includes(entity))pick.user_id=(await api('list',{entity:'users'})).filter(u=>u.role==='guru').map(u=>[u.id,u.nama]);
+ fields=fields.map(f=>pick[f[0]]?[f[0],f[1].replace('ID ',''),pick[f[0]],f[3]]:f);
+ // jatuh tempo mengikuti durasi paket
+ const hitungTempo=(t,el)=>{if(entity!=='langganan'||!['paket_id','mulai'].includes(t.name))return;const p=paket.find(x=>x.id===el.paket_id.value);if(p&&el.mulai.value)el.jatuh_tempo.value=iso(new Date(+new Date(el.mulai.value+'T12:00')+p.durasi_hari*864e5))};
+ const open=row=>modal((row.id?'Ubah ':'Tambah ')+page,fields,row,async v=>{await api('save',{entity,row:{...v,id:row.id}});toast('Tersimpan');go(page)},hitungTempo);
+ if(add)$('#add').onclick=()=>open({...defaults});
+ $('#csv').onclick=()=>{const keys=['id',...F[entity].filter(f=>f[1]&&f[0]!=='password').map(f=>f[0])];download(entity+'.csv',[keys,...rows.map(r=>keys.map(k=>r[k]))])};
+ $('#tb').onclick=run(async e=>{const{e:ed,d}=e.target.dataset;if(ed)open(rows.find(r=>r.id===ed));if(d&&confirm('Hapus data ini?')){await api('remove',{entity,id:d});go(page)}})}
+function download(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+data.map(r=>r.map(v=>{let s=String(v??'');if(/^[=@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\n')],{type:'text/csv'}));a.download=name;a.click()}
+const stats=o=>'<div class="stats">'+Object.entries(o).map(([k,v])=>'<div class="card">'+k+'<strong>'+esc(v)+'</strong></div>').join('')+'</div>';
+
+const PAGES={
+ async Dashboard(){const users=await api('list',{entity:'users'});
+  if(S.me.user.role==='super'){const[s,l,p]=await Promise.all(['sekolah','langganan','paket'].map(entity=>api('list',{entity})));
+   const due=l.filter(x=>x.jatuh_tempo<=addDays(7));
+   $('#view').innerHTML=stats({Sekolah:s.length,Pengguna:users.length,'Jatuh tempo (7 hari/lewat)':due.length,'Pemasukan lunas':'Rp '+l.filter(x=>x.status_bayar==='Lunas').reduce((t,x)=>t+Number((p.find(y=>y.id===x.paket_id)||{}).harga||0),0).toLocaleString('id-ID')})+'<div class="card"><h3>Perlu ditagih</h3>'+(due.map(x=>'<p>'+esc((s.find(y=>y.id===x.sekolah_id)||{}).nama)+' - '+esc(x.jatuh_tempo)+'</p>').join('')||'<p>Tidak ada.</p>')+'</div>';return}
+  const a=(await api('list',{entity:'absensi'})).filter(x=>x.tanggal===iso()),g=users.filter(u=>u.role==='guru'&&u.status==='Aktif');
+  $('#view').innerHTML=stats({'Total guru':g.length,'Hadir hari ini':a.length,Terlambat:a.filter(x=>x.status==='Terlambat').length,'Belum absen':g.filter(u=>!a.some(x=>x.user_id===u.id)).length})},
+ Sekolah:()=>crud('sekolah',{cols:['id','nama','radius','jam_masuk','status'],defaults:{radius:100,jam_masuk:'07:00',jam_pulang:'14:00',toleransi:10}}),
+ Paket:()=>crud('paket',{cols:['id','nama','harga','durasi_hari','maks_guru']}),
+ async Langganan(){const sup=S.me.user.role==='super';await crud('langganan',{add:sup,edit:sup,del:sup,cols:['sekolah_id','paket_id','mulai','jatuh_tempo','status_bayar','catatan'],defaults:{mulai:iso(),jatuh_tempo:addDays(30)}})},
+ Pengguna:()=>crud('users',{cols:['id','username','nama','role','sekolah_id','status']}),
+ 'Data Guru':()=>crud('users',{cols:['id','nama','gelar_belakang','nip','kepegawaian','mapel','hp','status'],filter:u=>u.role==='guru'}),
+ Rekap:()=>crud('absensi',{cols:['tanggal','_nama','jam_masuk','jam_pulang','status'],defaults:{tanggal:iso()}}),
+ async Izin(){const g=S.me.user.role==='guru';if(g)F.izin=F.izin.filter(f=>!['user_id','status'].includes(f[0]));else F.izin=IZIN;
+  await crud('izin',{cols:g?['jenis','tgl_mulai','tgl_selesai','alasan','status']:['_nama','jenis','tgl_mulai','tgl_selesai','alasan','status'],defaults:{tgl_mulai:iso(),tgl_selesai:iso()}})},
+ Riwayat:()=>crud('absensi',{add:false,edit:false,del:false,cols:['tanggal','jam_masuk','jam_pulang','status']}),
+ async 'Lokasi & Jam'(){const s=S.me.sekolah,f=F.sekolah.filter(x=>x[0]!=='status');
+  $('#view').innerHTML='<div class="card"><p>Titik: <b>'+esc(s.lat)+', '+esc(s.lng)+'</b> | radius '+esc(s.radius)+' m | '+esc(s.jam_masuk)+' - '+esc(s.jam_pulang)+'</p><p><a target="_blank" rel="noopener" href="https://maps.google.com/?q='+encodeURIComponent(s.lat+','+s.lng)+'">Lihat di peta</a></p><br><button id="ed">Ubah pengaturan</button> <button class="g" id="here">Gunakan lokasi saya sekarang</button></div>';
+  const save=async v=>{await api('save',{entity:'sekolah',row:{...v,id:s.id}});toast('Tersimpan');go(page)};
+  $('#ed').onclick=()=>modal('Lokasi & Jam',f,s,save);
+  $('#here').onclick=run(async()=>{const p=await locate();modal('Simpan lokasi ini',f,{...s,lat:p.lat,lng:p.lng},save)})},
+ async 'QR Absensi'(){$('#view').innerHTML='<div class="card" style="text-align:center"><p>Tampilkan di layar sekolah. Kode berganti otomatis.</p><div id="qrbox"></div></div>';
+  const draw=run(async()=>{const{code}=await api('qr'),b=$('#qrbox');if(!b)return;await lib('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');b.innerHTML='';new QRCode(b,{text:code,width:280,height:280})});
+  await draw();timer=setInterval(draw,15000)},
+ async 'Daftar Wajah'(){const g=(await api('list',{entity:'users'})).filter(u=>u.role==='guru');
+  $('#view').innerHTML='<div class="card"><label>Pilih guru</label><select id="sel">'+g.map(u=>'<option value="'+esc(u.id)+'">'+esc(u.nama)+'</option>').join('')+'</select><video id="v" autoplay muted playsinline></video><p id="st"></p><button id="rec">Rekam wajah</button></div>';
+  $('#rec').onclick=run(async()=>{const userId=$('#sel').value;const descriptor=await face($('#v'),$('#st'));await api('enrollFace',{userId,descriptor});$('#st').textContent='Wajah tersimpan';stopCam()})},
+ async Beranda(){const a=await api('list',{entity:'absensi'}),t=a.find(x=>x.tanggal===iso())||{},s=S.me.sekolah;
+  $('#view').innerHTML=stats({'Jam masuk':t.jam_masuk||'-','Jam pulang':t.jam_pulang||'-','Hadir tercatat':a.length,Terlambat:a.filter(x=>x.status==='Terlambat').length})+'<div class="card"><h3>'+esc(s.nama)+'</h3><p>Jadwal '+esc(s.jam_masuk)+' - '+esc(s.jam_pulang)+'</p><br><button data-p="Absen">Absen sekarang</button></div>'},
+ async Absen(){$('#view').innerHTML='<div class="card" style="text-align:center"><p id="st">Langkah: lokasi, scan QR, lalu verifikasi wajah (kedipkan mata).</p><video id="v" autoplay muted playsinline></video><button id="start">Mulai absen</button>'+(IS_PREVIEW?' <button class="g" id="sim">Simulasi (tanpa kamera)</button>':'')+(S.me.wajah||IS_PREVIEW?'':'<p>Wajah Anda belum didaftarkan. Hubungi admin.</p>')+'</div>';
+  if(IS_PREVIEW)$('#sim').onclick=run(async()=>{const s=S.me.sekolah;const r=await api('absen',{lat:s.lat,lng:s.lng});toast(r.msg);go('Beranda')});
+  $('#start').onclick=run(async()=>{const b=$('#start');b.disabled=true;try{const st=$('#st'),v=$('#v');
+   st.textContent='Mengambil lokasi...';const p=await locate();
+   st.textContent='Arahkan kamera ke QR sekolah';const qr=await scan(v);stopCam();const{ticket}=await api('checkQr',{qr});
+   st.textContent='Lihat kamera lalu kedipkan mata';const descriptor=await face(v,st);
+   const r=await api('absen',{ticket,lat:p.lat,lng:p.lng,acc:p.acc,descriptor});toast(r.msg);go('Beranda')}finally{stopCam();b.disabled=false}})},
+ async Profil(){const u=S.me.user;let h='<div class="card">';for(const[k,l]of GURU){if(!l){if(k!=='Akun')h+='<h3>'+k+'</h3>';continue}if(['username','password','role','sekolah_id','status'].includes(k))continue;h+='<p><span style="color:var(--m)">'+l+':</span> '+esc(u[k]||'-')+'</p>'}$('#view').innerHTML=h+'<br><p>Data keliru? Hubungi admin sekolah.</p></div>'}};
+const IZIN=F.izin;
+
+/* ---------- perangkat: lokasi, kamera, QR, wajah ---------- */
+function dist(a,b,c,d){const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742000*Math.asin(Math.sqrt(h))}
+const locate=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok({lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:p.coords.accuracy}),()=>no(Error('Izinkan akses lokasi (GPS)')),{enableHighAccuracy:true,timeout:15000,maximumAge:0}):no(Error('GPS tidak didukung')));
+const libs={};const lib=src=>libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete libs[src];no(Error('Gagal memuat pustaka, cek internet'))};document.head.appendChild(s)}));
+async function cam(v,facing){stopCam();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}})}catch(e){throw Error('Izinkan akses kamera')}v.srcObject=stream;await v.play()}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function scan(v){await lib('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js');await cam(v,'environment');const c=document.createElement('canvas'),x=c.getContext('2d');const end=Date.now()+45000;
+ while(Date.now()<end&&stream){if(v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight;x.drawImage(v,0,0);const q=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);if(q)return q.data}await sleep(200)}throw Error('QR tidak terbaca')}
+let models;async function face(v,st){st.textContent='Memuat model wajah...';const base='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14';await lib(base+'/dist/face-api.js');
+ if(!models){const n=faceapi.nets,u=base+'/model/';await Promise.all([n.tinyFaceDetector.loadFromUri(u),n.faceLandmark68Net.loadFromUri(u),n.faceRecognitionNet.loadFromUri(u)]);models=true}
+ await cam(v,'user');st.textContent='Tatap kamera, lalu kedipkan mata';
+ const ear=e=>(Math.hypot(e[1].x-e[5].x,e[1].y-e[5].y)+Math.hypot(e[2].x-e[4].x,e[2].y-e[4].y))/(2*Math.hypot(e[0].x-e[3].x,e[0].y-e[3].y));
+ let open=0,closed=false;const end=Date.now()+30000,opt=new faceapi.TinyFaceDetectorOptions({inputSize:320});
+ while(Date.now()<end&&stream){const d=await faceapi.detectSingleFace(v,opt).withFaceLandmarks();
+  if(d){const e=(ear(d.landmarks.getLeftEye())+ear(d.landmarks.getRightEye()))/2;
+   if(e>open*0.9&&closed){await sleep(300);const f=await faceapi.detectSingleFace(v,opt).withFaceLandmarks().withFaceDescriptor();if(f)return Array.from(f.descriptor)}
+   open=Math.max(open,e);if(open&&e<open*0.75)closed=true}
+  await sleep(60)}throw Error('Kedipan/wajah tidak terdeteksi')}
+
+/* ---------- login ---------- */
+function logout(){stopCam();S={token:'',me:null};try{sessionStorage.removeItem('hg_s')}catch(e){}$('#app').classList.add('hide');$('#login').classList.remove('hide')}
+async function enter(){S.me=await api('me');try{sessionStorage.setItem('hg_s',JSON.stringify({token:S.token,uid:S.uid}))}catch(e){}$('#login').classList.add('hide');$('#app').classList.remove('hide');await go(MENU[S.me.user.role][0])}
+const signIn=run(async(action,data)=>{const r=await api(action,data);S.token=r.token;await enter()});
+$('#fLogin').onsubmit=e=>{e.preventDefault();signIn('login',{username:$('#u').value.trim(),password:$('#pw').value})};
+$('#eye').onclick=()=>{const p=$('#pw'),s=p.type==='password';p.type=s?'text':'password';$('#eye').textContent=s?'Sembunyikan':'Tampilkan'};
+$('#forgot').onclick=()=>modal('Lupa password',[['username','Username atau email','text',1]],{username:$('#u').value},async d=>{const r=await api('forgot',d);toast(r.msg);setTimeout(()=>modal('Masukkan OTP',[['otp','Kode OTP','text',1],['password','Password baru (min. 8)','password',1]],{},async v=>{if(v.password.length<8)throw Error('Minimal 8 karakter');await api('reset',{...v,username:d.username});toast('Password diperbarui')}),0)});
+$('#bPw').onclick=()=>modal('Ganti password',[['old','Password lama','password',1],['password','Password baru (min. 8)','password',1]],{},async v=>{if(v.password.length<8)throw Error('Minimal 8 karakter');await api('changePassword',v);toast('Password diganti')});
+$('#bOut').onclick=logout;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)go(b.dataset.p)});
+if(IS_PREVIEW){$('#demo').classList.remove('hide');$('#gbtn').innerHTML='<button type="button" class="g" style="width:100%" id="gsim">Masuk dengan Google (simulasi)</button>';$('#gsim').onclick=()=>signIn('googleLogin',{})}
+else if(GOOGLE_CLIENT_ID)lib('https://accounts.google.com/gsi/client').then(()=>{google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:r=>signIn('googleLogin',{credential:r.credential})});google.accounts.id.renderButton($('#gbtn'),{theme:'outline',size:'large',width:320})});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+run(async()=>{const s=JSON.parse(sessionStorage.getItem('hg_s')||'null');if(s){S.token=s.token;S.uid=s.uid;await enter()}})();
+</script>
+</body>
+</html>
