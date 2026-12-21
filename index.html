@@ -40,7 +40,9 @@ button.g{background:#e2e8f0;color:var(--t)}button.r{background:var(--d)}button.s
 a{color:var(--p);cursor:pointer;font-weight:600}
 .main{padding:12px;border-radius:6px}
 .or{display:flex;align-items:center;gap:10px;color:var(--m);font-size:12px}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--l)}
-#gbtn{display:flex;justify-content:center}#gsim{background:#fff;color:var(--t);border:2px solid #334155;border-radius:6px}
+#gbtn{display:flex;justify-content:center}
+#demo{border:1px dashed #94a3b8;border-radius:8px;padding:10px}#demo p{font-size:12px;color:var(--m);margin-bottom:8px}
+#demo div{display:grid;grid-template-columns:1fr 1fr;gap:6px}#demo button{background:#e8f1fa;color:#0b3f70;padding:8px;font-size:13px;line-height:1.3;border-radius:6px}#demo button span{display:block;font-weight:400;font-size:11px}#gsim{background:#fff;color:var(--t);border:2px solid #334155;border-radius:6px}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #60a5fa;outline-offset:1px}
 @media(max-width:760px){.auth{grid-template-columns:1fr;max-width:420px}.hero{padding:26px 24px;background:linear-gradient(160deg,#0a4478,#1b72bd)}.hero:before{display:none}.hero h1{font-size:24px}.hero b{margin-bottom:4px}.hero p{margin:0}.hero i:nth-of-type(1){display:none}.hero i:nth-of-type(2){width:70px;height:70px;right:-15px;bottom:-20px}.box{padding:24px}}
 #app{display:flex;min-height:100vh}
@@ -80,7 +82,7 @@ video{width:100%;max-width:360px;border-radius:14px;background:#000;display:bloc
    <button class="main">Masuk</button>
    <div class="or" id="or">atau</div>
    <div id="gbtn"></div>
-   <small id="demo" class="hide">Mode preview: admin/admin123 (Super Admin), sekolah/sekolah123, guru/guru123</small>
+   <div id="demo" class="hide"></div>
   </form>
  </div>
 </div>
@@ -166,6 +168,7 @@ function mock(a,d){
  const clean=u=>{const{password,...r}=u;return r};
  if(a==='captcha'){S.kode=String(Math.floor(Math.random()*1e5)).padStart(5,'0');return{id:'preview',svg:captchaSvg(S.kode)}}
  if(a==='login'){const k=S.kode;S.kode=null;if(!k||d.captcha!==k)throw Error('Kode captcha salah')}
+ if(a==='quickLogin'){S.uid=d.id;return{token:'preview'}}
  if(a==='login'||a==='googleLogin'){const u=a==='googleLogin'?DB.users.find(x=>x.username==='guru'):DB.users.find(x=>(x.username===d.username||x.email===d.username)&&x.password===d.password&&x.status==='Aktif');if(!u)throw Error('Username atau password salah');S.uid=u.id;return{token:'preview'}}
  if(a==='forgot')return{msg:'Mode preview: gunakan OTP 123456'};
  if(a==='reset'){const u=DB.users.find(x=>x.username===d.username||x.email===d.username);if(!u||d.otp!=='123456')throw Error('OTP salah');u.password=d.password;persist();return{}}
@@ -308,7 +311,10 @@ let models;async function face(v,st){st.textContent='Memuat model wajah...';cons
   await sleep(60)}throw Error('Kedipan/wajah tidak terdeteksi')}
 
 /* ---------- login ---------- */
-function logout(){stopCam();S={token:'',me:null};setTimeout(loadCaptcha);try{sessionStorage.removeItem('hg_s')}catch(e){}$('#app').classList.add('hide');$('#login').classList.remove('hide')}
+function tombolCepat(){if(!IS_PREVIEW)return;const peran={super:'Super Admin',admin:'Admin Sekolah',guru:'Guru'};
+ $('#demo').innerHTML='<p>Mode preview: klik untuk langsung masuk</p><div>'+DB.users.filter(u=>u.status==='Aktif'&&u.role!=='super').map(u=>'<button type="button" data-u="'+esc(u.id)+'">'+esc(u.role==='guru'?u.nama:peran[u.role])+'<span>'+peran[u.role]+'</span></button>').join('')+'</div>';
+ $('#demo').classList.remove('hide')}
+function logout(){stopCam();S={token:'',me:null};setTimeout(tombolCepat);setTimeout(loadCaptcha);try{sessionStorage.removeItem('hg_s')}catch(e){}$('#app').classList.add('hide');$('#login').classList.remove('hide')}
 async function enter(){S.me=await api('me');try{sessionStorage.setItem('hg_s',JSON.stringify({token:S.token,uid:S.uid}))}catch(e){}$('#login').classList.add('hide');$('#app').classList.remove('hide');await go(MENU[S.me.user.role][0])}
 let capId='';
 const loadCaptcha=run(async()=>{$('#cap').value='';const r=await api('captcha');capId=r.id;$('#capimg').innerHTML=r.svg});
@@ -322,8 +328,9 @@ $('#eye').onclick=()=>{const p=$('#pw'),s=p.type==='password';p.type=s?'text':'p
 $('#forgot').onclick=()=>modal('Lupa password',[['username','Username atau email','text',1]],{username:$('#u').value},async d=>{const r=await api('forgot',d);toast(r.msg);setTimeout(()=>modal('Masukkan OTP',[['otp','Kode OTP','text',1],['password','Password baru (min. 8)','password',1]],{},async v=>{if(v.password.length<8)throw Error('Minimal 8 karakter');await api('reset',{...v,username:d.username});toast('Password diperbarui')}),0)});
 $('#bPw').onclick=()=>modal('Ganti password',[['old','Password lama','password',1],['password','Password baru (min. 8)','password',1]],{},async v=>{if(v.password.length<8)throw Error('Minimal 8 karakter');await api('changePassword',v);toast('Password diganti')});
 $('#bOut').onclick=logout;
+$('#demo').onclick=e=>{const b=e.target.closest('[data-u]');if(b&&IS_PREVIEW)signIn('quickLogin',{id:b.dataset.u})};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)go(b.dataset.p)});
-if(IS_PREVIEW){$('#demo').classList.remove('hide');$('#gbtn').innerHTML='<button type="button" class="g" style="width:100%" id="gsim">Masuk dengan Google (simulasi)</button>';$('#gsim').onclick=()=>signIn('googleLogin',{})}
+if(IS_PREVIEW){tombolCepat();$('#gbtn').innerHTML='<button type="button" class="g" style="width:100%" id="gsim">Masuk dengan Google (simulasi)</button>';$('#gsim').onclick=()=>signIn('googleLogin',{})}
 else if(!GOOGLE_CLIENT_ID)$('#or').classList.add('hide');
 else lib('https://accounts.google.com/gsi/client').then(()=>{google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:r=>signIn('googleLogin',{credential:r.credential})});google.accounts.id.renderButton($('#gbtn'),{theme:'outline',size:'large',width:320})});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
