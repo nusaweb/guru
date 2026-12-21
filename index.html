@@ -46,12 +46,6 @@ a{color:var(--p);cursor:pointer;font-weight:600}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #60a5fa;outline-offset:1px}
 @media(max-width:760px){.auth{grid-template-columns:1fr;max-width:420px}.hero{padding:26px 24px;background:linear-gradient(160deg,#0a4478,#1b72bd)}.hero:before{display:none}.hero h1{font-size:24px}.hero b{margin-bottom:4px}.hero p{margin:0}.hero i:nth-of-type(1){display:none}.hero i:nth-of-type(2){width:70px;height:70px;right:-15px;bottom:-20px}.box{padding:24px}}
 #app{display:flex;min-height:100vh}
-aside{width:230px;background:#0a3761;color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto;flex:none}
-aside b{display:block;font-size:19px;margin:0 8px 16px}
-aside button{display:block;width:100%;text-align:left;background:none;margin-bottom:2px;font-weight:500}
-aside button.on{background:var(--p)}
-main{flex:1;padding:20px;min-width:0}
-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
 .card{background:var(--c);border-radius:16px;padding:18px;box-shadow:0 1px 3px #0001;margin-bottom:14px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
 .stats .card{margin:0}.stats strong{font-size:26px;display:block;color:var(--p)}
@@ -66,7 +60,52 @@ h3{margin:8px 0;color:var(--p)}
 video{width:100%;max-width:360px;border-radius:14px;background:#000;display:block;margin:10px auto}
 #qrbox{display:flex;justify-content:center;padding:16px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:10px;z-index:20;max-width:90vw}
-@media(max-width:760px){#app{display:block}aside{position:fixed;bottom:0;top:auto;height:auto;width:100%;display:flex;overflow-x:auto;padding:6px;z-index:5}aside b{display:none}aside button{white-space:nowrap;width:auto;text-align:center;font-size:12px;padding:8px 10px}main{padding:14px 14px 80px}}
+
+:root{--a:#f2a426}
+body{background:#f4f6fb}
+aside{width:220px;flex:none;position:sticky;top:0;height:100vh;overflow:auto;color:#fff;padding:20px 0 20px 14px;background:linear-gradient(180deg,#0d5591,#0a3a6b);border-radius:0 26px 26px 0}
+aside b{display:flex;align-items:center;gap:8px;font-size:20px;margin:0 8px 20px}aside b .i{width:30px;height:30px}
+aside button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;font-weight:500;min-height:44px;border-radius:24px 0 0 24px}
+aside button.on{background:#f4f6fb;color:#0b3f70;font-weight:700}
+aside .i{width:20px;height:20px}
+.i{width:34px;height:34px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.i .f{fill:var(--a);stroke:none}
+main{flex:1;min-width:0;padding:20px 26px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px}
+.hi{display:none}#who{color:var(--m);font-size:13px}
+.ha{display:flex;gap:8px}.ha button{display:flex;align-items:center;gap:6px;min-height:40px}.ha .i{width:18px;height:18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin-bottom:14px}
+.tile{background:#fff;color:var(--t);box-shadow:0 2px 8px #0b3f7012;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:96px;padding:12px 6px;font-weight:600;font-size:12px;border-radius:14px}
+.tile .i{color:#0d5591}.tile:hover{box-shadow:0 6px 16px #0b3f7026}
+.big{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.big>div{background:#fff;border-radius:14px;padding:16px 10px;text-align:center;box-shadow:0 2px 8px #0b3f7012;color:#0d5591;display:grid;justify-items:center;gap:4px}
+.big .i{width:44px;height:44px}.big strong{font-size:24px;color:var(--t);line-height:1.2}.big span{font-size:12px;color:var(--m);font-weight:600;text-transform:uppercase}
+.duo{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}.duo .card{margin:0}
+.cal-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.cal-h button{min-width:40px;min-height:40px;padding:0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px}
+.cal b{color:var(--m);padding:4px 0}.cal span{background:#eef1f7;border-radius:6px;padding:7px 0}
+.cal .h{background:#0d5591;color:#fff}.cal .t{background:var(--a);color:#3b2600}.cal .now{outline:2px solid #0b3f70;font-weight:700}
+.leg{display:flex;gap:12px;font-size:11px;color:var(--m);margin-top:8px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;background:#0d5591}.leg i.t{background:var(--a)}
+.note{border-radius:12px;padding:10px 14px;margin-top:8px;background:#fdecc8}.note:nth-of-type(even){background:#dbe7f8}.note small{display:block;color:#475569}
+.m-only{display:none}
+@media(max-width:1100px){.big{grid-template-columns:repeat(2,1fr)}.duo{grid-template-columns:1fr}}
+@media(max-width:760px){
+#app{display:block}main{padding:14px 14px 92px}
+aside{position:fixed;top:auto;bottom:0;left:0;width:100%;height:auto;display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -4px 18px #0b3f7022;z-index:5;color:#64748b}
+aside b,aside button.m0{display:none}
+aside button{flex:1;width:auto;flex-direction:column;justify-content:center;gap:2px;font-size:11px;padding:6px 2px;border-radius:12px;color:#64748b}
+aside button.on{background:#e8f1fa;color:#0d5591}
+.ha button{width:44px;height:44px;justify-content:center;padding:0;border-radius:50%}.ha button span{display:none}
+.home .hi{display:block;font-size:13px;color:var(--m)}.home #title{display:none}.home #who{display:block;font-size:19px;font-weight:700;color:var(--t)}
+.m-only{display:block}
+.search{margin-bottom:12px}.search input{border-radius:24px;padding-left:18px;box-shadow:0 2px 8px #0b3f7012;border:0}
+.hero-m{position:relative;overflow:hidden;background:linear-gradient(120deg,#0d5591,#1f79c9);color:#fff;border-radius:20px;padding:18px;margin-bottom:16px}
+.hero-m strong{display:block;font-size:24px;line-height:1.25}.hero-m .i{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:96px;height:96px;opacity:.55;stroke-width:1.2}
+.hero-m button{background:var(--a);color:#3b2600;border-radius:20px;margin-top:10px}
+.tiles{grid-template-columns:repeat(3,1fr);gap:10px}.tile{min-height:88px;font-size:11px}
+.promo{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fdecc8;border-radius:18px;padding:14px 18px;margin-bottom:14px}.promo b{display:block;font-size:17px}.promo .i{width:52px;height:52px;color:#0d5591}
+.big{gap:10px}.big .i{width:32px;height:32px}
+}
 </style>
 </head>
 <body>
@@ -86,7 +125,7 @@ video{width:100%;max-width:360px;border-radius:14px;background:#000;display:bloc
   </form>
  </div>
 </div>
-<div id="app" class="hide"><aside id="nav"></aside><main><header><h2 id="title"></h2><div><span id="who"></span> <button class="g s" id="bPw">Ganti password</button> <button class="g s" id="bOut">Keluar</button></div></header><div id="alert"></div><div id="view"></div></main></div>
+<div id="app" class="hide"><aside id="nav"></aside><main><header><div><small class="hi">Halo, Selamat Datang!</small><h2 id="title"></h2><span id="who"></span></div><div class="ha"><button class="g s" id="bPw" aria-label="Ganti password"></button><button class="g s" id="bOut" aria-label="Keluar"></button></div></header><div id="alert"></div><div id="view"></div></main></div>
 <div id="modal" class="hide"></div>
 <div id="toast" class="hide"></div>
 
@@ -223,7 +262,8 @@ let page,timer,stream;
 function stopCam(){clearInterval(timer);timer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
 const go=run(async p=>{stopCam();page=p;S.me=await api('me');const{user,sub}=S.me;
  $('#title').textContent=p;$('#who').textContent=user.nama;
- $('#nav').innerHTML='<b>HadirGuru</b>'+MENU[user.role].map(x=>'<button class="'+(x===p?'on':'')+'" data-p="'+x+'">'+x+'</button>').join('');
+ $('#app').classList.toggle('home',p===MENU[user.role][0]);
+ $('#nav').innerHTML='<b>'+ico('school')+'HadirGuru</b>'+MENU[user.role].map(x=>'<button class="'+(x===p?'on':'')+(MOBILE[user.role].includes(x)?'':' m0')+'" data-p="'+x+'">'+ico(NAVI[x])+x+'</button>').join('');
  $('#alert').innerHTML=sub&&sub.state!=='aktif'?'<div class="al '+(sub.state==='segera'?'':'r')+'">'+({segera:'Langganan jatuh tempo '+sub.sisa+' hari lagi',tenggang:'Masa tenggang. Segera perpanjang',kedaluwarsa:'Langganan kedaluwarsa. Absensi dikunci',suspend:'Akun sekolah disuspend'}[sub.state])+' ('+sub.jatuh_tempo+')</div>':'';
  $('#view').innerHTML='';await PAGES[p]()});
 
@@ -252,13 +292,72 @@ async function crud(entity,{add=true,edit=true,del=true,cols,filter,defaults={},
 function download(name,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+data.map(r=>r.map(v=>{let s=String(v??'');if(/^[=@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\n')],{type:'text/csv'}));a.download=name;a.click()}
 const stats=o=>'<div class="stats">'+Object.entries(o).map(([k,v])=>'<div class="card">'+k+'<strong>'+esc(v)+'</strong></div>').join('')+'</div>';
 
+/* ---------- ikon (f = aksen warna) ---------- */
+const IC={
+home:'<path class="f" d="M9 21v-7h6v7z"/><path d="M3 11l9-8 9 8M5 10v11h14V10"/>',
+users:'<circle class="f" cx="9" cy="8" r="4"/><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M18 15c3 1 4 3 4 6"/>',
+add:'<circle class="f" cx="10" cy="8" r="4"/><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6 2 0 3 .4 4 1M18 14v7M14.500 17.500h7"/>',
+face:'<circle class="f" cx="12" cy="11" r="5"/><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 10h.01M15 10h.01M9 14q3 2.500 6 0"/>',
+qr:'<path class="f" d="M5 5h4v4H5z"/><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM14 14h3v3h-3zM21 14v.01M18 21h3v-3M14 21v.01"/>',
+pin:'<circle class="f" cx="12" cy="10" r="3"/><path d="M12 22s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="10" r="3"/>',
+list:'<path class="f" d="M7 13h3v5H7z"/><path d="M5 3h14v18H5zM9 8h6M14 13h2M14 17h2"/>',
+mail:'<path class="f" d="M3 6l9 7 9-7z"/><path d="M3 6h18v13H3zM3 6l9 7 9-7"/>',
+card:'<path class="f" d="M3 8h18v4H3z"/><path d="M3 5h18v14H3zM7 16h4"/>',
+school:'<path class="f" d="M10 21v-5h4v5z"/><path d="M2 21h20M4 21V10l8-6 8 6v11M12 9v.01"/>',
+box:'<path class="f" d="M4 8l8 4 8-4-8-4z"/><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',
+camera:'<circle class="f" cx="12" cy="13" r="4"/><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>',
+clock:'<circle class="f" cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+check:'<circle class="f" cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/>',
+out:'<path d="M10 4H4v16h6M15 8l4 4-4 4M19 12H9"/>'};
+const ico=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>';
+const NAVI={Dashboard:'home',Beranda:'home',Sekolah:'school',Paket:'box',Langganan:'card',Pengguna:'users','Data Guru':'users','Daftar Wajah':'face','QR Absensi':'qr','Lokasi & Jam':'pin',Rekap:'list',Izin:'mail',Absen:'camera',Riwayat:'clock',Profil:'users'};
+const MOBILE={super:['Dashboard','Sekolah','Langganan','Pengguna'],admin:['Dashboard','Data Guru','Rekap','Langganan'],guru:['Beranda','Absen','Riwayat','Profil']};
+const EXTRA={super:['Tambah Sekolah','Sekolah','school'],admin:['Tambah Guru','Data Guru','add'],guru:['Ajukan Izin','Izin','add']};
+$('#bPw').innerHTML=ico('key')+'<span>Ganti password</span>';$('#bOut').innerHTML=ico('out')+'<span>Keluar</span>';
+
+/* ---------- beranda / dashboard ---------- */
+let bulan=0;
+async function home(){const{user,sekolah,sub}=S.me,role=user.role,sup=role==='super',guru=role==='guru';
+ const get=entity=>api('list',{entity}),users=await get('users'),absen=sup?[]:await get('absensi'),izin=sup?[]:await get('izin');
+ const nama=id=>(users.find(u=>u.id===id)||{}).nama||'';
+ const hari=absen.filter(x=>x.tanggal===iso()),rp=n=>'Rp '+n.toLocaleString('id-ID');
+ let hero,promo,big,notes;
+ if(sup){const[sek,lang,paket]=await Promise.all([get('sekolah'),get('langganan'),get('paket')]);
+  const due=lang.filter(x=>x.jatuh_tempo<=addDays(7)),uang=lang.filter(x=>x.status_bayar==='Lunas').reduce((t,x)=>t+Number((paket.find(y=>y.id===x.paket_id)||{}).harga||0),0);
+  hero=['Perlu ditagih',due.length+' sekolah','Jatuh tempo 7 hari atau sudah lewat','Langganan','Lihat tagihan','card'];
+  promo=['Pemasukan lunas',rp(uang),'box'];
+  big=[['school','Sekolah',sek.length],['users','Pengguna',users.length],['card','Jatuh tempo',due.length],['box','Paket',paket.length]];
+  notes=due.map(x=>[(sek.find(y=>y.id===x.sekolah_id)||{}).nama,'Jatuh tempo '+x.jatuh_tempo])}
+ else if(guru){const t=hari[0]||{};
+  hero=['Status hari ini',t.jam_pulang?'Sudah pulang':t.jam_masuk?'Sudah masuk':'Belum absen','Jadwal '+sekolah.jam_masuk+' - '+sekolah.jam_pulang,'Absen','Absen sekarang','camera'];
+  promo=[sekolah.nama,'Radius '+sekolah.radius+' m','pin'];
+  big=[['clock','Jam masuk',t.jam_masuk||'-'],['out','Jam pulang',t.jam_pulang||'-'],['check','Hari tercatat',absen.length],['list','Terlambat',absen.filter(x=>x.status==='Terlambat').length]];
+  notes=izin.map(x=>[x.jenis+' - '+x.status,x.tgl_mulai+' s/d '+x.tgl_selesai])}
+ else{const g=users.filter(u=>u.role==='guru'&&u.status==='Aktif'),tunggu=izin.filter(x=>x.status==='Menunggu');
+  hero=['Kehadiran hari ini',hari.length+' dari '+g.length+' guru',g.filter(u=>!hari.some(x=>x.user_id===u.id)).length+' guru belum absen','QR Absensi','Tampilkan QR','qr'];
+  promo=['Langganan aktif sampai',sub.jatuh_tempo,'card'];
+  big=[['users','Total guru',g.length],['check','Hadir hari ini',hari.length],['clock','Terlambat',hari.filter(x=>x.status==='Terlambat').length],['mail','Izin menunggu',tunggu.length]];
+  notes=tunggu.map(x=>[nama(x.user_id)+' - '+x.jenis,x.tgl_mulai+': '+x.alasan])}
+ const tile=(label,p,icon,add)=>'<button class="tile" data-p="'+p+'"'+(add?' data-add="1"':'')+'>'+ico(icon)+label+'</button>';
+ const[el,ep,ei]=EXTRA[role];
+ $('#view').innerHTML='<div class="m-only search"><input id="cari" type="search" placeholder="Cari layanan..." aria-label="Cari layanan"></div>'
+ +'<div class="m-only hero-m">'+ico(hero[5])+'<span>'+hero[0]+'</span><strong>'+esc(hero[1])+'</strong><span>'+esc(hero[2])+'</span><br><button data-p="'+hero[3]+'">'+hero[4]+'</button></div>'
+ +'<h3 class="m-only">Layanan</h3><div class="tiles">'+MENU[role].slice(1).map(m=>tile(m,m,NAVI[m])).join('')+tile(el,ep,ei,1)+'</div>'
+ +'<div class="m-only"><div class="promo"><div>'+esc(promo[0])+'<b>'+esc(promo[1])+'</b></div>'+ico(promo[2])+'</div></div>'
+ +'<div class="big">'+big.map(([i,l,v])=>'<div>'+ico(i)+'<strong>'+esc(v)+'</strong><span>'+l+'</span></div>').join('')+'</div>'
+ +'<div class="duo"><div class="card" id="kal"></div><div class="card"><h3>Papan Informasi</h3>'+(notes.map(([a,b])=>'<div class="note"><b>'+esc(a)+'</b><small>'+esc(b)+'</small></div>').join('')||'<p>Tidak ada informasi baru.</p>')+'</div></div>';
+ $('#cari').oninput=e=>document.querySelectorAll('.tile').forEach(t=>t.classList.toggle('hide',!t.textContent.toLowerCase().includes(e.target.value.toLowerCase())));
+ const kalender=()=>{const n=new Date(),d=new Date(n.getFullYear(),n.getMonth()+bulan,1),jml=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+  let h='<div class="cal-h"><button class="g" id="prev" aria-label="Bulan sebelumnya">&lsaquo;</button><h3>'+d.toLocaleDateString('id-ID',{month:'long',year:'numeric'})+'</h3><button class="g" id="next" aria-label="Bulan berikutnya">&rsaquo;</button></div><div class="cal">'+['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(x=>'<b>'+x+'</b>').join('')+'<i></i>'.repeat(d.getDay());
+  for(let i=1;i<=jml;i++){const t=iso(new Date(d.getFullYear(),d.getMonth(),i,12)),a=absen.filter(x=>x.tanggal===t),cls=a.some(x=>x.status==='Terlambat')?'t':a.length?'h':'';
+   h+='<span class="'+cls+(t===iso()?' now':'')+'"'+(a.length?' title="'+a.length+' absensi"':'')+'>'+i+'</span>'}
+  $('#kal').innerHTML=h+'</div>'+(sup?'':'<div class="leg"><span><i></i>Hadir</span><span><i class="t"></i>Ada terlambat</span></div>');
+  $('#prev').onclick=()=>{bulan--;kalender()};$('#next').onclick=()=>{bulan++;kalender()}};
+ kalender()}
+
 const PAGES={
- async Dashboard(){const users=await api('list',{entity:'users'});
-  if(S.me.user.role==='super'){const[s,l,p]=await Promise.all(['sekolah','langganan','paket'].map(entity=>api('list',{entity})));
-   const due=l.filter(x=>x.jatuh_tempo<=addDays(7));
-   $('#view').innerHTML=stats({Sekolah:s.length,Pengguna:users.length,'Jatuh tempo (7 hari/lewat)':due.length,'Pemasukan lunas':'Rp '+l.filter(x=>x.status_bayar==='Lunas').reduce((t,x)=>t+Number((p.find(y=>y.id===x.paket_id)||{}).harga||0),0).toLocaleString('id-ID')})+'<div class="card"><h3>Perlu ditagih</h3>'+(due.map(x=>'<p>'+esc((s.find(y=>y.id===x.sekolah_id)||{}).nama)+' - '+esc(x.jatuh_tempo)+'</p>').join('')||'<p>Tidak ada.</p>')+'</div>';return}
-  const a=(await api('list',{entity:'absensi'})).filter(x=>x.tanggal===iso()),g=users.filter(u=>u.role==='guru'&&u.status==='Aktif');
-  $('#view').innerHTML=stats({'Total guru':g.length,'Hadir hari ini':a.length,Terlambat:a.filter(x=>x.status==='Terlambat').length,'Belum absen':g.filter(u=>!a.some(x=>x.user_id===u.id)).length})},
+ Dashboard:home,Beranda:home,
  Sekolah:()=>crud('sekolah',{cols:['id','nama','radius','jam_masuk','status'],defaults:{radius:100,jam_masuk:'07:00',jam_pulang:'14:00',toleransi:10}}),
  Paket:()=>crud('paket',{cols:['id','nama','harga','durasi_hari','maks_guru']}),
  async Langganan(){const sup=S.me.user.role==='super';await crud('langganan',{add:sup,edit:sup,del:sup,cols:['sekolah_id','paket_id','mulai','jatuh_tempo','status_bayar','catatan'],defaults:{mulai:iso(),jatuh_tempo:addDays(30)}})},
@@ -279,8 +378,6 @@ const PAGES={
  async 'Daftar Wajah'(){const g=(await api('list',{entity:'users'})).filter(u=>u.role==='guru');
   $('#view').innerHTML='<div class="card"><label>Pilih guru</label><select id="sel">'+g.map(u=>'<option value="'+esc(u.id)+'">'+esc(u.nama)+'</option>').join('')+'</select><video id="v" autoplay muted playsinline></video><p id="st"></p><button id="rec">Rekam wajah</button></div>';
   $('#rec').onclick=run(async()=>{const userId=$('#sel').value;const descriptor=await face($('#v'),$('#st'));await api('enrollFace',{userId,descriptor});$('#st').textContent='Wajah tersimpan';stopCam()})},
- async Beranda(){const a=await api('list',{entity:'absensi'}),t=a.find(x=>x.tanggal===iso())||{},s=S.me.sekolah;
-  $('#view').innerHTML=stats({'Jam masuk':t.jam_masuk||'-','Jam pulang':t.jam_pulang||'-','Hadir tercatat':a.length,Terlambat:a.filter(x=>x.status==='Terlambat').length})+'<div class="card"><h3>'+esc(s.nama)+'</h3><p>Jadwal '+esc(s.jam_masuk)+' - '+esc(s.jam_pulang)+'</p><br><button data-p="Absen">Absen sekarang</button></div>'},
  async Absen(){$('#view').innerHTML='<div class="card" style="text-align:center"><p id="st">Langkah: lokasi, scan QR, lalu verifikasi wajah (kedipkan mata).</p><video id="v" autoplay muted playsinline></video><button id="start">Mulai absen</button>'+(IS_PREVIEW?' <button class="g" id="sim">Simulasi (tanpa kamera)</button>':'')+(S.me.wajah||IS_PREVIEW?'':'<p>Wajah Anda belum didaftarkan. Hubungi admin.</p>')+'</div>';
   if(IS_PREVIEW)$('#sim').onclick=run(async()=>{const s=S.me.sekolah;const r=await api('absen',{lat:s.lat,lng:s.lng});toast(r.msg);go('Beranda')});
   $('#start').onclick=run(async()=>{const b=$('#start');b.disabled=true;try{const st=$('#st'),v=$('#v');
@@ -329,7 +426,7 @@ $('#forgot').onclick=()=>modal('Lupa password',[['username','Username atau email
 $('#bPw').onclick=()=>modal('Ganti password',[['old','Password lama','password',1],['password','Password baru (min. 8)','password',1]],{},async v=>{if(v.password.length<8)throw Error('Minimal 8 karakter');await api('changePassword',v);toast('Password diganti')});
 $('#bOut').onclick=logout;
 $('#demo').onclick=e=>{const b=e.target.closest('[data-u]');if(b&&IS_PREVIEW)signIn('quickLogin',{id:b.dataset.u})};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)go(b.dataset.p)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)go(b.dataset.p).then(()=>{if(b.dataset.add&&$('#add'))$('#add').click()})});
 if(IS_PREVIEW){tombolCepat();$('#gbtn').innerHTML='<button type="button" class="g" style="width:100%" id="gsim">Masuk dengan Google (simulasi)</button>';$('#gsim').onclick=()=>signIn('googleLogin',{})}
 else if(!GOOGLE_CLIENT_ID)$('#or').classList.add('hide');
 else lib('https://accounts.google.com/gsi/client').then(()=>{google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:r=>signIn('googleLogin',{credential:r.credential})});google.accounts.id.renderButton($('#gbtn'),{theme:'outline',size:'large',width:320})});
