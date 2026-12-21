@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#0d5591">
 <title>HadirGuru - Absensi Guru</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--p:#0f766e;--p2:#14b8a6;--bg:#f1f5f9;--c:#fff;--t:#0f172a;--m:#64748b;--l:#e2e8f0;--d:#dc2626;--w:#d97706}
+:root{--p:#0d5591;--p2:#1f79c9;--bg:#f1f5f9;--c:#fff;--t:#0f172a;--m:#64748b;--l:#e2e8f0;--d:#dc2626;--w:#d97706}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:14px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--t)}
 input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--l);border-radius:10px;font:inherit;background:#fff}
@@ -16,15 +16,35 @@ label{display:block;font-size:12px;color:var(--m);margin:0 0 4px}
 button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--p);color:#fff;cursor:pointer;font-weight:600}
 button.g{background:#e2e8f0;color:var(--t)}button.r{background:var(--d)}button.s{padding:5px 10px;font-size:12px}
 .hide{display:none!important}
-#login{min-height:100vh;display:grid;place-items:center;padding:16px;background:linear-gradient(135deg,#0f766e,#0e7490 60%,#1e3a8a)}
-.box{background:#fff;border-radius:20px;padding:28px;width:100%;max-width:380px;box-shadow:0 20px 60px #0004;display:grid;gap:12px}
-.box h1{text-align:center;color:var(--p)}
-.pw{position:relative}.pw input{padding-right:46px}
-#eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;color:var(--m);padding:8px;display:flex}
-#eye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#eye .off,#eye.on .off{display:none}#eye.on .off{display:block}#eye.on .see{display:none}a{color:var(--p);cursor:pointer}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 40%,#1f79c9,#0a4a86)}
+.auth{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:880px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 30px 70px #0005}
+.hero{position:relative;overflow:hidden;color:#fff;padding:48px 44px;display:flex;flex-direction:column;justify-content:center;isolation:isolate}
+.hero:before{content:"";position:absolute;z-index:-2;width:138%;aspect-ratio:1;border-radius:50%;left:-44%;top:50%;transform:translateY(-58%);background:linear-gradient(160deg,#0a4478,#1b72bd)}
+.hero i{position:absolute;z-index:-1;border-radius:50%;background:radial-gradient(circle at 70% 25%,#2b86d1,#08427a);box-shadow:0 14px 30px #0004}
+.hero i:nth-of-type(1){width:170px;height:170px;left:-50px;bottom:-55px}
+.hero i:nth-of-type(2){width:130px;height:130px;right:14px;bottom:26px}
+.hero i:nth-of-type(3){width:60px;height:60px;right:40px;top:-18px}
+.hero h1{font-size:32px;letter-spacing:1px;line-height:1.2}.hero b{font-size:17px;margin:4px 0 14px}.hero p{font-size:13px;opacity:.85;max-width:270px;margin-bottom:60px}
+.box{padding:34px 40px;display:grid;gap:12px;align-content:center}
+.box h2{font-size:28px;line-height:1.2}.box small{color:var(--m)}
+.in{position:relative}.in input{padding-left:42px;background:#f1f5f9;border-color:transparent;border-radius:6px}
+.ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:#334155;stroke-width:2}
+.pw input{padding-right:46px}
+#eye{position:absolute;right:2px;top:50%;transform:translateY(-50%);background:none;color:var(--m);padding:11px;display:flex}
+#eye svg,#capnew svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#eye .off,#eye.on .off{display:none}#eye.on .off{display:block}#eye.on .see{display:none}
+.cap{display:flex;gap:8px;margin-bottom:8px}#capimg{flex:1;height:54px;background:#e8f1fa;border-radius:6px;overflow:hidden;user-select:none}
+#capimg svg{width:100%;height:100%}#capnew{background:#f1f5f9;color:var(--p);width:54px;display:grid;place-items:center;padding:0}
+#cap{border-radius:6px}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:13px}.row label{display:flex;gap:6px;align-items:center;margin:0;font-size:13px}.row input{width:16px;height:16px}
+a{color:var(--p);cursor:pointer;font-weight:600}
+.main{padding:12px;border-radius:6px}
+.or{display:flex;align-items:center;gap:10px;color:var(--m);font-size:12px}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--l)}
+#gbtn{display:flex;justify-content:center}#gsim{background:#fff;color:var(--t);border:2px solid #334155;border-radius:6px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #60a5fa;outline-offset:1px}
+@media(max-width:760px){.auth{grid-template-columns:1fr;max-width:420px}.hero{padding:26px 24px;background:linear-gradient(160deg,#0a4478,#1b72bd)}.hero:before{display:none}.hero h1{font-size:24px}.hero b{margin-bottom:4px}.hero p{margin:0}.hero i:nth-of-type(1){display:none}.hero i:nth-of-type(2){width:70px;height:70px;right:-15px;bottom:-20px}.box{padding:24px}}
 #app{display:flex;min-height:100vh}
-aside{width:230px;background:#0b3b39;color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto;flex:none}
+aside{width:230px;background:#0a3761;color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto;flex:none}
 aside b{display:block;font-size:19px;margin:0 8px 16px}
 aside button{display:block;width:100%;text-align:left;background:none;margin-bottom:2px;font-weight:500}
 aside button.on{background:var(--p)}
@@ -49,15 +69,20 @@ video{width:100%;max-width:360px;border-radius:14px;background:#000;display:bloc
 </head>
 <body>
 <div id="login">
- <form class="box" id="fLogin">
-  <h1>HadirGuru</h1>
-  <div><label>Username atau email</label><input id="u" required autocomplete="username"></div>
-  <div><label>Password</label><div class="pw"><input id="pw" type="password" required autocomplete="current-password"><button type="button" id="eye" aria-label="Tampilkan password" title="Tampilkan password"><svg class="see" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A11 11 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
-  <button>Masuk</button>
-  <a id="forgot">Lupa password?</a>
-  <div id="gbtn"></div>
-  <small id="demo" class="hide">Mode preview: admin/admin123 (Super Admin), sekolah/sekolah123, guru/guru123</small>
- </form>
+ <div class="auth">
+  <section class="hero"><i></i><i></i><i></i><h1>SELAMAT DATANG</h1><b>HadirGuru</b><p>Absensi guru dengan QR, verifikasi wajah, dan titik lokasi sekolah.</p></section>
+  <form class="box" id="fLogin">
+   <h2>Masuk</h2><small>Gunakan akun yang diberikan admin sekolah.</small>
+   <div><label for="u">Username atau email</label><div class="in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><input id="u" required autocomplete="username"></div></div>
+   <div><label for="pw">Password</label><div class="in pw"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input id="pw" type="password" required autocomplete="current-password"><button type="button" id="eye" aria-label="Tampilkan password" title="Tampilkan password"><svg class="see" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A11 11 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
+   <div><label for="cap">Kode captcha</label><div class="cap"><span id="capimg"></span><button type="button" id="capnew" aria-label="Ganti kode captcha" title="Ganti kode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button></div><input id="cap" required inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Ketik 5 angka di atas"></div>
+   <div class="row"><label><input type="checkbox" id="remember"> Ingat username</label><a id="forgot" tabindex="0">Lupa password?</a></div>
+   <button class="main">Masuk</button>
+   <div class="or" id="or">atau</div>
+   <div id="gbtn"></div>
+   <small id="demo" class="hide">Mode preview: admin/admin123 (Super Admin), sekolah/sekolah123, guru/guru123</small>
+  </form>
+ </div>
 </div>
 <div id="app" class="hide"><aside id="nav"></aside><main><header><h2 id="title"></h2><div><span id="who"></span> <button class="g s" id="bPw">Ganti password</button> <button class="g s" id="bOut">Keluar</button></div></header><div id="alert"></div><div id="view"></div></main></div>
 <div id="modal" class="hide"></div>
@@ -66,7 +91,7 @@ video{width:100%;max-width:360px;border-radius:14px;background:#000;display:bloc
 <script>
 // ===== KONFIGURASI: ubah IS_PREVIEW ke false saat live =====
 const IS_PREVIEW = false;
-const GAS_URL = "https://script.google.com/macros/s/AKfycbxNUhSQ3OpIUrQKZfkLpM_dFsBEHuWaj1gKjay8wmI1nI2GJgt1IEVKfHee5ooTJKc/exec";
+const GAS_URL = "https://script.google.com/macros/s/AKfycbzGs-IEMpEhSZM5QJPXL23YF-eCGl4HB7ISzLAhkSqjn-xE1T1yERbawA3Ha01i-RxReA/exec";
 const GOOGLE_CLIENT_ID = "872142846577-5cm0icqus32tdbvl18lo2lbh0p1n5lmm.apps.googleusercontent.com";   // kosongkan jika belum memakai login Google
 </script>
 <script>
@@ -111,6 +136,24 @@ function seed(){return{
  absensi:[{id:'A1',sekolah_id:'S1',user_id:'U2',tanggal:iso(),jam_masuk:'06:48',jam_pulang:'',status:'Hadir'},{id:'A2',sekolah_id:'S1',user_id:'U3',tanggal:iso(),jam_masuk:'07:22',jam_pulang:'',status:'Terlambat'}],
  wajah:[]}}
 
+function captchaSvg(code) {
+  var R = function (n) { return Math.random() * n - n / 2; };
+  var P = [[0,0],[18,0],[18,17],[18,34],[0,34],[0,17]];
+  var SEG = { a: [0,1], b: [1,2], c: [2,3], d: [3,4], e: [4,5], f: [5,0], g: [5,2] };
+  var D = ['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'];
+  var out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 52" role="img" aria-label="Gambar captcha">';
+  for (var n = 0; n < 6; n++) out += '<path d="M0 ' + (26 + R(46)) + 'Q85 ' + (26 + R(70)) + ' 170 ' + (26 + R(46)) + '" fill="none" stroke="#7fa8d0" stroke-width="1"/>';
+  code.split('').forEach(function (c, i) {
+    var d = '';
+    D[Number(c)].split('').forEach(function (k) {
+      var a = P[SEG[k][0]], b = P[SEG[k][1]];
+      d += 'M' + (a[0] + R(4)) + ' ' + (a[1] + R(4)) + 'L' + (b[0] + R(4)) + ' ' + (b[1] + R(4));
+    });
+    out += '<path transform="translate(' + (14 + i * 31 + R(6)) + ' ' + (9 + R(8)) + ') rotate(' + R(24) + ' 9 17)" d="' + d + '" fill="none" stroke="#0b3f70" stroke-width="3" stroke-linecap="round"/>';
+  });
+  return out + '</svg>';
+}
+
 /* ---------- backend tiruan untuk preview ---------- */
 let DB;try{DB=JSON.parse(localStorage.getItem('hg_demo'))}catch(e){}
 DB=DB||seed();
@@ -121,6 +164,8 @@ function subState(sid){const s=DB.sekolah.find(x=>x.id===sid);if(!s)return null;
  return{jatuh_tempo:l?l.jatuh_tempo:'-',sisa,state:s.status==='Suspend'?'suspend':sisa<-3?'kedaluwarsa':sisa<0?'tenggang':sisa<=7?'segera':'aktif'}}
 function mock(a,d){
  const clean=u=>{const{password,...r}=u;return r};
+ if(a==='captcha'){S.kode=String(Math.floor(Math.random()*1e5)).padStart(5,'0');return{id:'preview',svg:captchaSvg(S.kode)}}
+ if(a==='login'){const k=S.kode;S.kode=null;if(!k||d.captcha!==k)throw Error('Kode captcha salah')}
  if(a==='login'||a==='googleLogin'){const u=a==='googleLogin'?DB.users.find(x=>x.username==='guru'):DB.users.find(x=>(x.username===d.username||x.email===d.username)&&x.password===d.password&&x.status==='Aktif');if(!u)throw Error('Username atau password salah');S.uid=u.id;return{token:'preview'}}
  if(a==='forgot')return{msg:'Mode preview: gunakan OTP 123456'};
  if(a==='reset'){const u=DB.users.find(x=>x.username===d.username||x.email===d.username);if(!u||d.otp!=='123456')throw Error('OTP salah');u.password=d.password;persist();return{}}
@@ -263,19 +308,26 @@ let models;async function face(v,st){st.textContent='Memuat model wajah...';cons
   await sleep(60)}throw Error('Kedipan/wajah tidak terdeteksi')}
 
 /* ---------- login ---------- */
-function logout(){stopCam();S={token:'',me:null};try{sessionStorage.removeItem('hg_s')}catch(e){}$('#app').classList.add('hide');$('#login').classList.remove('hide')}
+function logout(){stopCam();S={token:'',me:null};setTimeout(loadCaptcha);try{sessionStorage.removeItem('hg_s')}catch(e){}$('#app').classList.add('hide');$('#login').classList.remove('hide')}
 async function enter(){S.me=await api('me');try{sessionStorage.setItem('hg_s',JSON.stringify({token:S.token,uid:S.uid}))}catch(e){}$('#login').classList.add('hide');$('#app').classList.remove('hide');await go(MENU[S.me.user.role][0])}
-const signIn=run(async(action,data)=>{const r=await api(action,data);S.token=r.token;await enter()});
-$('#fLogin').onsubmit=e=>{e.preventDefault();signIn('login',{username:$('#u').value.trim(),password:$('#pw').value})};
+let capId='';
+const loadCaptcha=run(async()=>{$('#cap').value='';const r=await api('captcha');capId=r.id;$('#capimg').innerHTML=r.svg});
+$('#capnew').onclick=loadCaptcha;
+setInterval(()=>{if(!$('#login').classList.contains('hide'))loadCaptcha()},270000);
+const signIn=run(async(action,data)=>{let r;try{r=await api(action,data)}catch(e){if(action==='login')loadCaptcha();throw e}S.token=r.token;await enter()});
+$('#fLogin').onsubmit=e=>{e.preventDefault();const username=$('#u').value.trim();try{$('#remember').checked?localStorage.setItem('hg_user',username):localStorage.removeItem('hg_user')}catch(x){}signIn('login',{username,password:$('#pw').value,captcha:$('#cap').value.trim(),captchaId:capId})};
+try{const x=localStorage.getItem('hg_user');if(x){$('#u').value=x;$('#remember').checked=true}}catch(e){}
+$('#forgot').onkeydown=e=>{if(e.key==='Enter')e.target.click()};
 $('#eye').onclick=()=>{const p=$('#pw'),s=p.type==='password';p.type=s?'text':'password';const b=$('#eye');b.classList.toggle('on',s);b.title=s?'Sembunyikan password':'Tampilkan password';b.setAttribute('aria-label',b.title)};
 $('#forgot').onclick=()=>modal('Lupa password',[['username','Username atau email','text',1]],{username:$('#u').value},async d=>{const r=await api('forgot',d);toast(r.msg);setTimeout(()=>modal('Masukkan OTP',[['otp','Kode OTP','text',1],['password','Password baru (min. 8)','password',1]],{},async v=>{if(v.password.length<8)throw Error('Minimal 8 karakter');await api('reset',{...v,username:d.username});toast('Password diperbarui')}),0)});
 $('#bPw').onclick=()=>modal('Ganti password',[['old','Password lama','password',1],['password','Password baru (min. 8)','password',1]],{},async v=>{if(v.password.length<8)throw Error('Minimal 8 karakter');await api('changePassword',v);toast('Password diganti')});
 $('#bOut').onclick=logout;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)go(b.dataset.p)});
 if(IS_PREVIEW){$('#demo').classList.remove('hide');$('#gbtn').innerHTML='<button type="button" class="g" style="width:100%" id="gsim">Masuk dengan Google (simulasi)</button>';$('#gsim').onclick=()=>signIn('googleLogin',{})}
-else if(GOOGLE_CLIENT_ID)lib('https://accounts.google.com/gsi/client').then(()=>{google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:r=>signIn('googleLogin',{credential:r.credential})});google.accounts.id.renderButton($('#gbtn'),{theme:'outline',size:'large',width:320})});
+else if(!GOOGLE_CLIENT_ID)$('#or').classList.add('hide');
+else lib('https://accounts.google.com/gsi/client').then(()=>{google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:r=>signIn('googleLogin',{credential:r.credential})});google.accounts.id.renderButton($('#gbtn'),{theme:'outline',size:'large',width:320})});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
-run(async()=>{const s=JSON.parse(sessionStorage.getItem('hg_s')||'null');if(s){S.token=s.token;S.uid=s.uid;await enter()}})();
+run(async()=>{const s=JSON.parse(sessionStorage.getItem('hg_s')||'null');if(s){S.token=s.token;S.uid=s.uid;await enter()}else loadCaptcha()})();
 </script>
 </body>
 </html>
